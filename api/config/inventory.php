@@ -20,6 +20,11 @@ return [
     // Quantities are exact decimals with this many places.
     'quantity_scale' => 4,
 
+    // Food cost: an item costs its cheapest active supplier price per purchase unit, converted to the recipe unit
+    // (a made item costs its sub-recipe per unit of yield). Sums keep this many decimals; money is rounded once,
+    // to whole paisa, when a cost per portion is shown.
+    'costing' => ['source' => 'cheapest_supplier_price', 'scale' => 8, 'rounding' => 'half_up'],
+
     // Every item has one unit for each of these uses, with conversion factors between them.
     'item_units' => [
         'purchase' => 'Purchase unit',

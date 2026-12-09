@@ -7,6 +7,7 @@ import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
+import { RecipeLinesPage } from './pages/RecipeLines'
 import { NotFound } from './pages/errors'
 import { ProfilePage } from './pages/Profile'
 import { SettingsPage } from './pages/Settings'
@@ -44,6 +45,14 @@ export const router = createBrowserRouter([
           ),
         }
       }),
+      {
+        path: 'recipes/:id/lines',
+        element: (
+          <RequirePermission permission="recipe_lines.view">
+            <RecipeLinesPage />
+          </RequirePermission>
+        ),
+      },
       {
         path: settings.path.slice(1),
         element: (

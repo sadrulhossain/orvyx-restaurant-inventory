@@ -40,11 +40,27 @@ class Item extends Model
     }
 
     /**
+     * The sub-recipe that makes this item, if any.
+     *
+     * @return HasOne<Recipe, $this>
+     */
+    public function producedBy(): HasOne
+    {
+        return $this->hasOne(Recipe::class, 'output_item_id');
+    }
+
+    /** @return HasMany<RecipeLine, $this> */
+    public function recipeLines(): HasMany
+    {
+        return $this->hasMany(RecipeLine::class);
+    }
+
+    /**
      * Units and factors are fixed once a record is expressed in them. A phase that adds such a record
      * (recipe lines, ledger entries) adds its check here.
      */
     public function unitsLocked(): bool
     {
-        return $this->supplierItems()->exists();
+        return $this->supplierItems()->exists() || $this->recipeLines()->exists() || $this->producedBy()->exists();
     }
 }
