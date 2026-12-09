@@ -2,8 +2,13 @@
 
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\CatalogEntryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\ItemCategoryController;
+use App\Http\Controllers\Api\V1\ItemCategoryCsvController;
+use App\Http\Controllers\Api\V1\ItemController;
+use App\Http\Controllers\Api\V1\ItemCsvController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -12,11 +17,19 @@ use App\Http\Controllers\Api\V1\MeNotificationController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
+use App\Http\Controllers\Api\V1\OutletController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\StorageAreaController;
+use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\SupplierCsvController;
+use App\Http\Controllers\Api\V1\SupplierItemController;
+use App\Http\Controllers\Api\V1\SupplierItemCsvController;
+use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
 use App\Http\Controllers\Api\V1\UserSessionController;
@@ -71,6 +84,26 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy']);
         Route::get('notification-templates', [NotificationTemplateController::class, 'index']);
         Route::patch('notification-templates/{notificationTemplate}', [NotificationTemplateController::class, 'update']);
+
+        // Master data. Export and import come before the resource routes.
+        foreach ([
+            'item-categories' => ItemCategoryCsvController::class,
+            'items' => ItemCsvController::class,
+            'suppliers' => SupplierCsvController::class,
+            'supplier-items' => SupplierItemCsvController::class,
+        ] as $resource => $csv) {
+            Route::get("{$resource}/export", [$csv, 'export']);
+            Route::post("{$resource}/import", [$csv, 'import']);
+        }
+        Route::apiResource('units', UnitController::class);
+        Route::apiResource('unit-conversions', UnitConversionController::class);
+        Route::apiResource('item-categories', ItemCategoryController::class);
+        Route::apiResource('items', ItemController::class);
+        Route::apiResource('suppliers', SupplierController::class);
+        Route::apiResource('supplier-items', SupplierItemController::class);
+        Route::apiResource('outlets', OutletController::class);
+        Route::apiResource('storage-areas', StorageAreaController::class);
+        Route::apiResource('catalog-entries', CatalogEntryController::class)->except(['destroy']);
 
         // <make:module routes> new modules register their routes above this line
     });

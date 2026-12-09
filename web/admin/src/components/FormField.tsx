@@ -1,7 +1,8 @@
-import { useId } from 'react'
+import { useId, useState, type InputHTMLAttributes } from 'react'
+import { formatTaka, parseTaka } from '../lib/money'
 import { Icon, ICON_OPTIONS } from './Icon'
 
-export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'password' | 'checkgroup' | 'date' | 'datetime' | 'icon'
+export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'password' | 'checkgroup' | 'date' | 'datetime' | 'icon' | 'money'
 
 export interface FieldOption {
   value: string | number
@@ -91,6 +92,8 @@ export function FormField({ label, name, type = 'text', value, onChange, error, 
     input = <input {...common} type="date" className={control} value={String(value ?? '').slice(0, 10)} onChange={(e) => onChange(e.target.value)} />
   } else if (type === 'datetime') {
     input = <input {...common} type="datetime-local" className={control} value={toLocalInput(value)} onChange={(e) => onChange(fromLocalInput(e.target.value))} />
+  } else if (type === 'money') {
+    input = <MoneyInput {...common} value={value} onChange={onChange} />
   } else if (type === 'number') {
     input = (
       <input
@@ -123,6 +126,25 @@ export function FormField({ label, name, type = 'text', value, onChange, error, 
         </p>
       )}
     </div>
+  )
+}
+
+/** Shows taka, reports paisa. The text is kept as typed so a half-written amount is not reformatted. */
+function MoneyInput({ value, onChange, ...input }: { value: unknown; onChange: (value: unknown) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const [text, setText] = useState(() => formatTaka(value))
+
+  return (
+    <input
+      {...input}
+      type="text"
+      inputMode="decimal"
+      className={control}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        onChange(parseTaka(e.target.value))
+      }}
+    />
   )
 }
 

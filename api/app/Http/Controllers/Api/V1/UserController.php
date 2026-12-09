@@ -30,7 +30,7 @@ class UserController extends Controller
         Gate::authorize('viewAny', User::class);
 
         return UserResource::collection(
-            UserList::query($request)->with('roles')->paginate(ListQuery::perPage($request))->withQueryString(),
+            UserList::query($request)->with(['roles', 'outlets'])->paginate(ListQuery::perPage($request))->withQueryString(),
         );
     }
 
@@ -39,18 +39,23 @@ class UserController extends Controller
     {
         Gate::authorize('view', $user);
 
-        return new UserResource($user->load('roles'));
+        return new UserResource($user->load(['roles', 'outlets']));
     }
 
     /** Create a user */
     public function store(StoreUserRequest $request): UserResource
     {
         $data = $request->validated();
-        $user = User::query()->create(collect($data)->only(['name', 'email', 'password'])->all());
+        $user = User::query()->create([
+            ...collect($data)->only(['name', 'email', 'password'])->all(),
+            // A user limited to outlets creates limited users only.
+            'all_outlets' => $request->user()->hasAllOutlets() && ($data['all_outlets'] ?? true),
+        ]);
+        $this->syncOutlets($user, $data);
         $user->syncRoles($data['roles'] ?? []);
         Audit::record('roles_changed', $user, [], ['roles' => $user->roles->pluck('name')->sort()->values()->all()]);
 
-        return new UserResource($user->load('roles'));
+        return new UserResource($user->load(['roles', 'outlets']));
     }
 
     /**
@@ -61,13 +66,14 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
         $data = $request->validated();
-        $fields = collect($data)->only(['name', 'email', 'password'])->all();
+        $fields = collect($data)->only(['name', 'email', 'password', 'all_outlets'])->all();
 
         if (($fields['password'] ?? null) === null) {
             unset($fields['password']);
         }
 
         $user->update($fields);
+        $this->syncOutlets($user, $data);
 
         if (isset($fields['password'])) {
             $user->revokeSessions();
@@ -89,7 +95,7 @@ class UserController extends Controller
             }
         }
 
-        return new UserResource($user->load('roles'));
+        return new UserResource($user->load(['roles', 'outlets']));
     }
 
     /** Delete a user (never yourself) */
@@ -100,5 +106,21 @@ class UserController extends Controller
         $user->delete();
 
         return response()->noContent();
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function syncOutlets(User $user, array $data): void
+    {
+        if (! array_key_exists('outlets', $data)) {
+            return;
+        }
+
+        $before = $user->outlets()->pluck('outlets.id')->sort()->values()->all();
+        $user->outlets()->sync($data['outlets']);
+        $after = $user->outlets()->pluck('outlets.id')->sort()->values()->all();
+
+        if ($before !== $after) {
+            Audit::record('outlets_changed', $user, ['outlets' => $before], ['outlets' => $after]);
+        }
     }
 }

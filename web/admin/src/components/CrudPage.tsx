@@ -344,7 +344,19 @@ function OptionsField({ field, value, error, onChange }: { field: CrudField; val
     queryKey: ['options', remote?.endpoint],
     enabled: remote !== undefined,
     staleTime: 60_000,
-    queryFn: async () => ((await api.request('GET', remote!.endpoint)) as { data: never[] }).data.filter(remote!.filter ?? (() => true)).map(remote!.map),
+    queryFn: async () => {
+      // A paginated source is read to its last page: a select must offer every record.
+      const items: never[] = []
+      let page = 1
+      let last = 1
+      do {
+        const body = (await api.request('GET', remote!.endpoint, { query: { page, per_page: 100 } })) as Listing<never>
+        items.push(...body.data)
+        last = body.meta?.last_page ?? 1
+      } while (++page <= last)
+
+      return items.filter(remote!.filter ?? (() => true)).map(remote!.map)
+    },
   })
 
   return (

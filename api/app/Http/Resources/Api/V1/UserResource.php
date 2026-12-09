@@ -19,6 +19,9 @@ class UserResource extends JsonResource
             // The superadmin role is not assignable here, so it is left out of the editable list.
             'roles' => $this->roles->pluck('name')->reject(fn ($n) => $n === config('access.superadmin_role'))->values(),
             'is_superadmin' => $this->isSuperadmin(),
+            'all_outlets' => $this->all_outlets,
+            // Strings, like role names, so the admin's checkboxes match them.
+            'outlets' => $this->outlets->map(fn ($outlet) => (string) $outlet->id)->values(),
             'status' => $this->isSuspended() ? 'suspended' : 'active',
             'suspended_at' => $this->suspended_at,
             'created_at' => $this->created_at,
