@@ -20,6 +20,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'password' => ['sometimes', 'nullable', 'string', 'min:12', 'max:255'],
             ...AssignableRoles::rules($this->user()),
+            ...AssignableOutlets::rules($this->user()),
         ];
     }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { blank, payload } from './lib/crud'
 import { blanksToNull, getPath, setPath } from './lib/object-path'
+import { formatTaka, parseTaka } from './lib/money'
 import { moveId } from './lib/reorder'
 import { modules, permissionOption } from './modules'
 import { settingsKeys, settings } from './settingsConfig'
@@ -123,5 +124,17 @@ describe('menus screen', () => {
     expect(m.canCreate).toBe(false)
     expect(m.canDelete).toBe(false)
     expect(m.fields.map((f) => f.name)).toEqual(['title', 'icon', 'active'])
+  })
+})
+
+describe('money entry', () => {
+  it('turns typed taka into whole paisa and back', () => {
+    expect(parseTaka('1850.05')).toBe(185005)
+    expect(parseTaka('0.5')).toBe(50)
+    expect(parseTaka(' ')).toBeNull()
+    expect(parseTaka('1.234')).toBe('invalid')
+    expect(parseTaka('+12')).toBe('invalid')
+    expect(formatTaka(185005)).toBe('1850.05')
+    expect(formatTaka(null)).toBe('')
   })
 })

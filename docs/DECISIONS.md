@@ -28,3 +28,6 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 
 ## 009 — Money, quantities, time
 2026-12-07. Money is integer paisa shown as BDT; quantities are exact decimals (`config/inventory.php`). Timestamps are stored in UTC; business dates are read in Asia/Dhaka.
+
+## 010 — Master data: units, factors, lists, outlet limits
+2026-12-09. An item has three units and two factors (stock units per purchase unit, recipe units per stock unit), saved on the item; a unit conversion only fills a blank factor, so editing a conversion never changes an item. An item's units and factors, and a unit's name and symbol, are refused once another record uses them (`Item::unitsLocked()` is where later phases add their records). Item types, storage area types and wastage reasons are `catalog_entries` rows seeded from `config/inventory.php`; records store the key, the client edits label and active switch and cannot delete. A user has `all_outlets` (default true) or a list of outlets (empty list = none, so removing an outlet never widens access). A limited user can grant only outlets they hold, never "all", can create only limited users, and can edit, suspend or delete only users within their own outlets. Deleting a referenced record answers 409; deactivate instead.

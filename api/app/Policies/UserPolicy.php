@@ -21,16 +21,18 @@ class UserPolicy
         return $user->checkPermissionTo('users.create');
     }
 
-    /** Only a superadmin may change a superadmin account. */
+    /** Only a superadmin may change a superadmin account; a user limited to outlets only users within them. */
     public function update(User $user, User $target): bool
     {
-        return $user->checkPermissionTo('users.update') && ($user->isSuperadmin() || ! $target->isSuperadmin());
+        return $user->checkPermissionTo('users.update') && ($user->isSuperadmin() || ! $target->isSuperadmin())
+            && $user->coversOutletsOf($target);
     }
 
     /** Nobody suspends themselves; a superadmin is never suspended. */
     public function suspend(User $user, User $target): bool
     {
-        return ($user->isSuperadmin() || $user->checkPermissionTo('users.update')) && $user->isNot($target) && ! $target->isSuperadmin();
+        return ($user->isSuperadmin() || $user->checkPermissionTo('users.update')) && $user->isNot($target) && ! $target->isSuperadmin()
+            && $user->coversOutletsOf($target);
     }
 
     /** Sessions of another account follow the update rule. */
@@ -44,6 +46,7 @@ class UserPolicy
     {
         return ($user->isSuperadmin() || $user->checkPermissionTo('users.delete'))
             && $user->isNot($target)
-            && ! $target->isSuperadmin();
+            && ! $target->isSuperadmin()
+            && $user->coversOutletsOf($target);
     }
 }

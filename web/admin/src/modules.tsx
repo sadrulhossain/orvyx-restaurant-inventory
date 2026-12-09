@@ -1,5 +1,6 @@
 import { api } from './api'
-import type { CrudConfig } from './components/CrudPage'
+import type { CrudConfig, CrudField, Row } from './components/CrudPage'
+import { formatTaka } from './lib/money'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -8,11 +9,234 @@ export function permissionOption(name: string) {
   return { value: name, label: action.join('.') || name, group }
 }
 
+const text = (value: unknown) => String(value ?? '')
+const yesNo = (value: unknown) => (value ? 'Yes' : 'No')
+const activeFilter = { name: 'active', label: 'Active', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] }
+const activeColumn = { key: 'active', header: 'Active', render: (r: Row) => yesNo(r.active) }
+const activeField: CrudField = { name: 'active', label: 'Active', type: 'checkbox', initial: true }
+const onCreate: CrudField['when'] = (_, row) => row === null
+
+/** A select filled from another module's list. */
+function pick(name: string, label: string, endpoint: string, option: (item: Record<string, unknown>) => string, extra: Partial<CrudField> = {}): CrudField {
+  return { name, label, type: 'select', required: true, optionsFrom: { endpoint, map: (item: Record<string, unknown>) => ({ value: item.id as number, label: option(item) }) }, ...extra }
+}
+
+const unitField = (name: string, label: string) => pick(name, label, '/v1/units', (u) => `${text(u.name)} (${text(u.symbol)})`)
+
+/** A select of one client-editable list; the record stores the key. */
+function catalogField(name: string, label: string, catalog: string): CrudField {
+  return {
+    name,
+    label,
+    type: 'select',
+    required: true,
+    optionsFrom: {
+      endpoint: '/v1/catalog-entries',
+      filter: (e: Record<string, unknown>) => e.catalog === catalog && e.active === true,
+      map: (e: Record<string, unknown>) => ({ value: text(e.key), label: text(e.label) }),
+    },
+  }
+}
+
+const catalogs = [
+  { value: 'item_type', label: 'Item type' },
+  { value: 'storage_area_type', label: 'Storage area type' },
+  { value: 'wastage_reason', label: 'Wastage reason' },
+]
+
 /**
  * Admin modules are data. Each entry becomes a route (`path`, gated by `${key}.view`) and a CrudPage.
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
 export const modules: CrudConfig[] = [
+  {
+    key: 'items',
+    path: '/items',
+    title: 'Items',
+    noun: 'Item',
+    endpoint: '/v1/items',
+    search: true,
+    filters: [activeFilter],
+    csv: { export: true, import: ['code', 'name', 'category', 'type', 'purchase_unit', 'stock_unit', 'recipe_unit', 'stock_per_purchase', 'recipe_per_stock'] },
+    rowLabel: (r) => text(r.name),
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'category', header: 'Category' },
+      { key: 'type_label', header: 'Type' },
+      { key: 'units', header: 'Units', render: (r) => `1 ${text(r.purchase_unit)} = ${text(r.stock_per_purchase)} ${text(r.stock_unit)}; 1 ${text(r.stock_unit)} = ${text(r.recipe_per_stock)} ${text(r.recipe_unit)}` },
+      activeColumn,
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true },
+      { name: 'name', label: 'Name', required: true },
+      pick('item_category_id', 'Category', '/v1/item-categories', (c) => text(c.name), { required: false }),
+      catalogField('type', 'Type', 'item_type'),
+      unitField('purchase_unit_id', 'Purchase unit'),
+      unitField('stock_unit_id', 'Stock unit'),
+      unitField('recipe_unit_id', 'Recipe unit'),
+      { name: 'stock_per_purchase', label: 'Stock units in one purchase unit', hint: 'Leave blank to use the unit conversion.' },
+      { name: 'recipe_per_stock', label: 'Recipe units in one stock unit', hint: 'Leave blank to use the unit conversion.' },
+      activeField,
+    ],
+  },
+  {
+    key: 'item_categories',
+    path: '/item-categories',
+    title: 'Item categories',
+    noun: 'Category',
+    endpoint: '/v1/item-categories',
+    search: true,
+    csv: { export: true, import: ['name'] },
+    rowLabel: (r) => text(r.name),
+    columns: [{ key: 'name', header: 'Name', sortable: true }],
+    fields: [{ name: 'name', label: 'Name', required: true }],
+  },
+  {
+    key: 'units',
+    path: '/units',
+    title: 'Units',
+    noun: 'Unit',
+    endpoint: '/v1/units',
+    search: true,
+    rowLabel: (r) => text(r.name),
+    columns: [
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'symbol', header: 'Symbol', sortable: true },
+    ],
+    fields: [
+      { name: 'name', label: 'Name', required: true, hint: 'Cannot be changed once an item uses the unit.' },
+      { name: 'symbol', label: 'Symbol', required: true },
+    ],
+  },
+  {
+    key: 'unit_conversions',
+    path: '/unit-conversions',
+    title: 'Unit conversions',
+    noun: 'Conversion',
+    endpoint: '/v1/unit-conversions',
+    rowLabel: (r) => `${text(r.from_unit)} to ${text(r.to_unit)}`,
+    columns: [{ key: 'factor', header: 'Conversion', render: (r) => `1 ${text(r.from_unit)} = ${text(r.factor)} ${text(r.to_unit)}` }],
+    fields: [
+      unitField('from_unit_id', 'One'),
+      unitField('to_unit_id', 'Is counted in'),
+      { name: 'factor', label: 'How many', required: true, hint: 'Items keep the factor they were saved with.' },
+    ],
+  },
+  {
+    key: 'catalog_entries',
+    path: '/catalog-entries',
+    title: 'Types and reasons',
+    noun: 'Entry',
+    endpoint: '/v1/catalog-entries',
+    canDelete: false,
+    search: true,
+    filters: [{ name: 'catalog', label: 'List', options: catalogs }],
+    rowLabel: (r) => text(r.label),
+    columns: [
+      { key: 'catalog', header: 'List', render: (r) => catalogs.find((c) => c.value === r.catalog)?.label ?? text(r.catalog) },
+      { key: 'label', header: 'Label', sortable: true },
+      { key: 'key', header: 'Key' },
+      activeColumn,
+    ],
+    fields: [
+      { name: 'catalog', label: 'List', type: 'select', required: true, options: catalogs, when: onCreate },
+      { name: 'key', label: 'Key', required: true, when: onCreate, hint: 'Lowercase letters, numbers and underscores. Fixed once saved.' },
+      { name: 'label', label: 'Label', required: true },
+      activeField,
+    ],
+  },
+  {
+    key: 'suppliers',
+    path: '/suppliers',
+    title: 'Suppliers',
+    noun: 'Supplier',
+    endpoint: '/v1/suppliers',
+    search: true,
+    filters: [activeFilter],
+    csv: { export: true, import: ['name', 'contact_person', 'phone', 'email', 'address'] },
+    rowLabel: (r) => text(r.name),
+    columns: [
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'contact_person', header: 'Contact' },
+      { key: 'phone', header: 'Phone' },
+      activeColumn,
+    ],
+    fields: [
+      { name: 'name', label: 'Name', required: true },
+      { name: 'contact_person', label: 'Contact person' },
+      { name: 'phone', label: 'Phone' },
+      { name: 'email', label: 'Email' },
+      { name: 'address', label: 'Address', type: 'textarea' },
+      activeField,
+    ],
+  },
+  {
+    key: 'supplier_items',
+    path: '/supplier-items',
+    title: 'Supplier items',
+    noun: 'Supplier item',
+    endpoint: '/v1/supplier-items',
+    search: true,
+    csv: { export: true, import: ['supplier', 'item_code', 'supplier_code', 'last_price'] },
+    rowLabel: (r) => `${text(r.item)} from ${text(r.supplier)}`,
+    columns: [
+      { key: 'supplier', header: 'Supplier' },
+      { key: 'item', header: 'Item', render: (r) => `${text(r.item)} (${text(r.item_code)})` },
+      { key: 'supplier_code', header: 'Supplier code' },
+      { key: 'last_price_paisa', header: 'Last price', render: (r) => (typeof r.last_price_paisa === 'number' ? `৳${formatTaka(r.last_price_paisa)} / ${text(r.purchase_unit)}` : '') },
+    ],
+    fields: [
+      pick('supplier_id', 'Supplier', '/v1/suppliers', (s) => text(s.name), { when: onCreate }),
+      pick('item_id', 'Item', '/v1/items', (i) => `${text(i.name)} (${text(i.code)})`, { when: onCreate }),
+      { name: 'supplier_code', label: "Supplier's code" },
+      { name: 'last_price_paisa', label: 'Last price (৳ per purchase unit)', type: 'money' },
+    ],
+  },
+  {
+    key: 'outlets',
+    path: '/outlets',
+    title: 'Outlets',
+    noun: 'Outlet',
+    endpoint: '/v1/outlets',
+    search: true,
+    rowLabel: (r) => text(r.name),
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'is_central_kitchen', header: 'Central kitchen', render: (r) => yesNo(r.is_central_kitchen) },
+      activeColumn,
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'is_central_kitchen', label: 'Central kitchen', type: 'checkbox' },
+      { name: 'address', label: 'Address', type: 'textarea' },
+      { name: 'phone', label: 'Phone' },
+      activeField,
+    ],
+  },
+  {
+    key: 'storage_areas',
+    path: '/storage-areas',
+    title: 'Storage areas',
+    noun: 'Storage area',
+    endpoint: '/v1/storage-areas',
+    search: true,
+    rowLabel: (r) => text(r.name),
+    columns: [
+      { key: 'outlet', header: 'Outlet' },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'type_label', header: 'Type' },
+      activeColumn,
+    ],
+    fields: [
+      pick('outlet_id', 'Outlet', '/v1/outlets', (o) => text(o.name), { when: onCreate }),
+      { name: 'name', label: 'Name', required: true },
+      catalogField('type', 'Type', 'storage_area_type'),
+      activeField,
+    ],
+  },
   {
     key: 'users',
     path: '/users',
@@ -66,6 +290,8 @@ export const modules: CrudConfig[] = [
       { name: 'email', label: 'Email', required: true },
       { name: 'password', label: 'Password', type: 'password', hint: 'At least 12 characters. When editing, leave blank to keep the current one.' },
       { name: 'roles', label: 'Roles', type: 'checkgroup', optionsFrom: { endpoint: '/v1/roles', map: (role: { name: string }) => ({ value: role.name, label: role.name }) } },
+      { name: 'all_outlets', label: 'All outlets', type: 'checkbox', initial: true },
+      { name: 'outlets', label: 'Outlets', type: 'checkgroup', when: (v) => !v.all_outlets, optionsFrom: { endpoint: '/v1/outlets', map: (o: { id: number; name: string }) => ({ value: String(o.id), label: o.name }) } },
     ],
   },
   {

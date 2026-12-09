@@ -20,6 +20,7 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'max:255'],
             ...AssignableRoles::rules($this->user()),
+            ...AssignableOutlets::rules($this->user()),
         ];
     }
 }

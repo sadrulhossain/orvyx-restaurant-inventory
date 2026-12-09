@@ -42,7 +42,7 @@ class UserCsvController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'max:255'],
-        ], fn (array $row) => User::query()->create($row), unique: ['email']);
+        ], fn (array $row) => User::query()->create([...$row, 'all_outlets' => $request->user()->hasAllOutlets()]), unique: ['email']);
 
         return response()->json(['data' => $report], $report['errors'] === [] ? 200 : 422);
     }

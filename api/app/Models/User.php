@@ -10,6 +10,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\Contracts\OAuthenticatable;
@@ -18,7 +19,7 @@ use Laravel\Passport\RefreshToken;
 use Laravel\Passport\Token;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'all_outlets'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements Attachable, OAuthenticatable
 {
@@ -27,6 +28,8 @@ class User extends Authenticatable implements Attachable, OAuthenticatable
 
     /** Roles and permissions are stored for the Passport `api` guard. */
     protected string $guard_name = 'api';
+
+    protected $attributes = ['all_outlets' => true];
 
     /**
      * Get the attributes that should be cast.
@@ -39,6 +42,7 @@ class User extends Authenticatable implements Attachable, OAuthenticatable
             'email_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
             'password' => 'hashed',
+            'all_outlets' => 'boolean',
         ];
     }
 
@@ -59,5 +63,29 @@ class User extends Authenticatable implements Attachable, OAuthenticatable
     public function isSuperadmin(): bool
     {
         return $this->hasRole(config('access.superadmin_role'));
+    }
+
+    /** @return BelongsToMany<Outlet, $this> */
+    public function outlets(): BelongsToMany
+    {
+        return $this->belongsToMany(Outlet::class);
+    }
+
+    /** Not limited to particular outlets. */
+    public function hasAllOutlets(): bool
+    {
+        return $this->all_outlets || $this->isSuperadmin();
+    }
+
+    public function canAccessOutlet(int $outletId): bool
+    {
+        return $this->hasAllOutlets() || $this->outlets()->whereKey($outletId)->exists();
+    }
+
+    /** True when every outlet the other user can reach is one this user can reach too. */
+    public function coversOutletsOf(User $other): bool
+    {
+        return $this->hasAllOutlets()
+            || (! $other->hasAllOutlets() && ! $other->outlets()->whereNotIn('outlets.id', $this->outlets()->select('outlets.id'))->exists());
     }
 }
