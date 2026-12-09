@@ -61,6 +61,7 @@ class Item extends Model
      */
     public function unitsLocked(): bool
     {
-        return $this->supplierItems()->exists() || $this->recipeLines()->exists() || $this->producedBy()->exists();
+        return $this->supplierItems()->exists() || $this->recipeLines()->exists() || $this->producedBy()->exists()
+            || RequisitionLine::query()->where('item_id', $this->id)->exists() || PoLine::query()->where('item_id', $this->id)->exists();
     }
 }

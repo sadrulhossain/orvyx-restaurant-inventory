@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { CrudConfig, CrudField, Row } from './components/CrudPage'
+import type { CrudConfig, CrudField, Row, RowAction } from './components/CrudPage'
 import { formatTaka } from './lib/money'
 
 /** "faqs.view" -> row "faqs", column "view". */
@@ -70,7 +70,130 @@ export function recipeLinesConfig(recipeId: string): CrudConfig {
   }
 }
 
+const statusLabel = (r: Row) => text(r.status).replace('_', ' ')
+const statusOptions = (values: string[]) => values.map((v) => ({ value: v, label: v.replace('_', ' ') }))
+
+/** Documents are read here and moved along their flow; they are created through the API (nested lines do not fit a plain form yet). */
+function moveAction(base: string, key: string, label: string, to: string, from: string[], permission: string, confirm: string): RowAction {
+  return {
+    label,
+    icon: 'check',
+    permission,
+    show: (r) => from.includes(String(r.status)),
+    confirm: (r) => `${confirm} ${text(r.number)}?`,
+    run: (r) => api.request('POST', `${base}/${r.id}/move`, { body: { status: to } }),
+    done: `${key} ${to}`,
+  }
+}
+
+const documentFlags = { canCreate: false, canDelete: false, rowCanEdit: () => false } as const
+
 export const modules: CrudConfig[] = [
+  {
+    key: 'requisitions',
+    path: '/requisitions',
+    title: 'Requisitions',
+    noun: 'Requisition',
+    endpoint: '/v1/requisitions',
+    search: true,
+    ...documentFlags,
+    filters: [{ name: 'status', label: 'Status', options: statusOptions(['draft', 'submitted', 'approved', 'rejected', 'ordered', 'cancelled']) }],
+    rowLabel: (r) => text(r.number),
+    rowActions: [
+      moveAction('/v1/requisitions', 'Requisition', 'Submit', 'submitted', ['draft'], 'requisitions.update', 'Submit'),
+      moveAction('/v1/requisitions', 'Requisition', 'Approve', 'approved', ['submitted'], 'requisitions.approve', 'Approve'),
+      moveAction('/v1/requisitions', 'Requisition', 'Reject', 'rejected', ['submitted'], 'requisitions.approve', 'Reject'),
+      moveAction('/v1/requisitions', 'Requisition', 'Cancel', 'cancelled', ['draft', 'submitted', 'approved'], 'requisitions.update', 'Cancel'),
+    ],
+    columns: [
+      { key: 'number', header: 'Number', sortable: true },
+      { key: 'outlet', header: 'Outlet' },
+      { key: 'status', header: 'Status', sortable: true, render: statusLabel },
+      { key: 'needed_on', header: 'Needed by', sortable: true },
+      { key: 'created_by', header: 'Requested by' },
+    ],
+    fields: [],
+  },
+  {
+    key: 'purchase_orders',
+    path: '/purchase-orders',
+    title: 'Purchase orders',
+    noun: 'Purchase order',
+    endpoint: '/v1/purchase-orders',
+    search: true,
+    ...documentFlags,
+    filters: [{ name: 'status', label: 'Status', options: statusOptions(['draft', 'submitted', 'approved', 'partly_received', 'received', 'closed', 'cancelled']) }],
+    rowLabel: (r) => text(r.number),
+    rowActions: [
+      moveAction('/v1/purchase-orders', 'Purchase order', 'Submit', 'submitted', ['draft'], 'purchase_orders.update', 'Submit'),
+      moveAction('/v1/purchase-orders', 'Purchase order', 'Approve', 'approved', ['submitted'], 'purchase_orders.approve', 'Approve'),
+      moveAction('/v1/purchase-orders', 'Purchase order', 'Send back', 'draft', ['submitted'], 'purchase_orders.approve', 'Send back'),
+      moveAction('/v1/purchase-orders', 'Purchase order', 'Close', 'closed', ['partly_received', 'received'], 'purchase_orders.update', 'Close'),
+      moveAction('/v1/purchase-orders', 'Purchase order', 'Cancel', 'cancelled', ['draft', 'submitted', 'approved'], 'purchase_orders.update', 'Cancel'),
+    ],
+    columns: [
+      { key: 'number', header: 'Number', sortable: true },
+      { key: 'supplier', header: 'Supplier' },
+      { key: 'outlet', header: 'Outlet' },
+      { key: 'status', header: 'Status', sortable: true, render: statusLabel },
+      { key: 'ordered_on', header: 'Ordered', sortable: true },
+      { key: 'expected_on', header: 'Expected' },
+    ],
+    fields: [],
+  },
+  {
+    key: 'deliveries',
+    path: '/deliveries',
+    title: 'Deliveries',
+    noun: 'Delivery',
+    endpoint: '/v1/deliveries',
+    search: true,
+    ...documentFlags,
+    rowLabel: (r) => text(r.number),
+    columns: [
+      { key: 'number', header: 'Number', sortable: true },
+      { key: 'purchase_order', header: 'Purchase order' },
+      { key: 'supplier', header: 'Supplier' },
+      { key: 'received_on', header: 'Received', sortable: true },
+      { key: 'invoice_number', header: 'Invoice' },
+    ],
+    fields: [],
+  },
+  {
+    key: 'invoices',
+    path: '/invoices',
+    title: 'Invoices',
+    noun: 'Invoice',
+    endpoint: '/v1/invoices',
+    search: true,
+    ...documentFlags,
+    rowLabel: (r) => text(r.number),
+    columns: [
+      { key: 'number', header: 'Number', sortable: true },
+      { key: 'supplier', header: 'Supplier' },
+      { key: 'delivery', header: 'Delivery' },
+      { key: 'invoice_date', header: 'Date', sortable: true },
+      { key: 'total_paisa', header: 'Total', sortable: true, render: (r) => `৳${formatTaka(r.total_paisa)}` },
+    ],
+    fields: [],
+  },
+  {
+    key: 'price_history',
+    path: '/price-history',
+    title: 'Price history',
+    noun: 'Price',
+    endpoint: '/v1/price-history',
+    ...documentFlags,
+    rowLabel: (r) => text(r.item),
+    columns: [
+      { key: 'recorded_on', header: 'Date', sortable: true },
+      { key: 'item', header: 'Item' },
+      { key: 'supplier', header: 'Supplier' },
+      { key: 'price_paisa', header: 'Price (per purchase unit)', sortable: true, render: (r) => `৳${formatTaka(r.price_paisa)}` },
+      { key: 'change_percent', header: 'Change', render: (r) => (r.change_percent === null ? '' : `${text(r.change_percent)}%`) },
+    ],
+    fields: [],
+  },
   {
     key: 'recipes',
     path: '/recipes',

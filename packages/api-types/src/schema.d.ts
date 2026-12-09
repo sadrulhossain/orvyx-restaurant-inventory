@@ -135,6 +135,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/purchase-orders/{purchaseOrder}/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive goods against an approved purchase order
+         * @description Per line: `quantity_accepted` counts against the order, `quantity_rejected` (with a reason) does not. Accepted lines record the price paid
+         *     (`unit_price_paisa`, default the order price) as the supplier's last price and in price history, and an optional `invoice` is checked in.
+         *     A price change beyond the `price_alert_percent` setting notifies purchasing.
+         */
+        post: operations["delivery.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List deliveries */
+        get: operations["deliveries.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/deliveries/{delivery}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a delivery with its lines */
+        get: operations["deliveries.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -147,6 +203,40 @@ export interface paths {
          * @description Reports `ok` (200) when the database and the cache answer, otherwise `degraded` (503).
          */
         get: operations["v1.health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List supplier invoices (checked in with deliveries) */
+        get: operations["invoices.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/invoices/{invoice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an invoice */
+        get: operations["invoices.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -677,6 +767,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the prices paid, newest first */
+        get: operations["priceHistory.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a purchase order along its flow
+         * @description `status` is submitted, approved, draft (send back), cancelled or closed. Approving and sending back need `purchase_orders.approve`.
+         *     Received statuses are set by receiving, never by hand.
+         */
+        post: operations["purchaseOrder.move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List purchase orders */
+        get: operations["purchase-orders.index"];
+        put?: never;
+        /**
+         * Create a draft purchase order
+         * @description Quantities are in each item's purchase unit and prices are paisa per purchase unit. A line without `unit_price_paisa` takes the supplier's last price.
+         */
+        post: operations["purchase-orders.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a purchase order with its lines and what was received */
+        get: operations["purchase-orders.show"];
+        /** Update a draft purchase order; `lines`, when sent, replace the old ones */
+        put: operations["purchase-orders.update"];
+        post?: never;
+        /** Delete a draft purchase order */
+        delete: operations["purchase-orders.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/recipes": {
         parameters: {
             query?: never;
@@ -755,6 +923,83 @@ export interface paths {
         post?: never;
         /** Delete a line */
         delete: operations["recipes.lines.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/requisitions/{requisition}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a requisition along its flow
+         * @description `status` is submitted, approved, rejected or cancelled. Approving and rejecting need `requisitions.approve`.
+         */
+        post: operations["requisition.move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/requisitions/{requisition}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn an approved requisition into a draft purchase order
+         * @description Lines without a price take the supplier's last price; an item the supplier has no price for is refused.
+         */
+        post: operations["requisition.order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/requisitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List requisitions */
+        get: operations["requisitions.index"];
+        put?: never;
+        /** Create a draft requisition. Quantities are in each item's purchase unit */
+        post: operations["requisitions.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/requisitions/{requisition}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a requisition with its lines */
+        get: operations["requisitions.show"];
+        /** Update a draft requisition; `lines`, when sent, replace the old ones */
+        put: operations["requisitions.update"];
+        post?: never;
+        /** Delete a draft requisition */
+        delete: operations["requisitions.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1313,6 +1558,31 @@ export interface components {
             label: string;
             active: boolean;
         };
+        /** DeliveryResource */
+        DeliveryResource: {
+            id: number;
+            number: string | null;
+            purchase_order_id: number;
+            purchase_order: string | null;
+            supplier: string;
+            received_on: string;
+            received_by: string | null;
+            notes: string | null;
+            invoice_number: string | null;
+            invoice_total_paisa: number | null;
+            lines?: string[];
+        };
+        /** InvoiceResource */
+        InvoiceResource: {
+            id: number;
+            number: string;
+            supplier_id: number;
+            supplier: string;
+            delivery_id: number;
+            delivery: string | null;
+            invoice_date: string;
+            total_paisa: number;
+        };
         /** ItemCategoryResource */
         ItemCategoryResource: {
             id: number;
@@ -1365,6 +1635,16 @@ export interface components {
             sort: number;
             active: boolean;
         };
+        /** MovePurchaseOrderRequest */
+        MovePurchaseOrderRequest: {
+            /** @enum {string} */
+            status: "submitted" | "approved" | "draft" | "cancelled" | "closed";
+        };
+        /** MoveRequisitionRequest */
+        MoveRequisitionRequest: {
+            /** @enum {string} */
+            status: "submitted" | "approved" | "rejected" | "cancelled";
+        };
         /** NotificationTemplateResource */
         NotificationTemplateResource: {
             id: number;
@@ -1373,6 +1653,12 @@ export interface components {
             body: string;
             in_app: boolean;
             email: boolean;
+        };
+        /** OrderRequisitionRequest */
+        OrderRequisitionRequest: {
+            supplier_id: number;
+            /** Format: date */
+            expected_on?: string | null;
         };
         /** OutletResource */
         OutletResource: {
@@ -1383,6 +1669,37 @@ export interface components {
             address: string | null;
             phone: string | null;
             active: boolean;
+        };
+        /** PriceHistoryResource */
+        PriceHistoryResource: {
+            id: number;
+            item_id: number;
+            item: string;
+            supplier_id: number;
+            supplier: string;
+            price_paisa: number;
+            previous_paisa: number | null;
+            /** @description Change from the previous price, two decimals; null for the first price. */
+            change_percent: string | null;
+            recorded_on: string;
+        };
+        /** PurchaseOrderResource */
+        PurchaseOrderResource: {
+            id: number;
+            number: string | null;
+            status: string;
+            supplier_id: number;
+            supplier: string;
+            outlet_id: number;
+            outlet: string;
+            requisition_id: number | null;
+            ordered_on: string;
+            expected_on: string | null;
+            notes: string | null;
+            created_by: string | null;
+            total_paisa: number | null;
+            lines: string[];
+            created_at: string | null;
         };
         /** RecipeLineResource */
         RecipeLineResource: {
@@ -1416,6 +1733,20 @@ export interface components {
         ReorderMenusRequest: {
             ids: number[];
         };
+        /** RequisitionResource */
+        RequisitionResource: {
+            id: number;
+            number: string | null;
+            status: string;
+            outlet_id: number;
+            outlet: string;
+            needed_on: string | null;
+            notes: string | null;
+            created_by: string | null;
+            purchase_order_id?: number | null;
+            lines?: string[];
+            created_at: string | null;
+        };
         /** RoleResource */
         RoleResource: {
             id: number;
@@ -1445,6 +1776,30 @@ export interface components {
             key: string;
             label: string;
             active?: boolean;
+        };
+        /**
+         * StoreDeliveryRequest
+         * @description Receiving against an approved purchase order: accepted and rejected quantities per line, lot and expiry, and the supplier's invoice.
+         */
+        StoreDeliveryRequest: {
+            /** Format: date */
+            received_on: string;
+            notes?: string | null;
+            lines: {
+                po_line_id: number;
+                quantity_accepted?: number | null;
+                quantity_rejected?: number | null;
+                reject_reason?: string | null;
+                unit_price_paisa?: number | null;
+                lot_code?: string | null;
+                /** Format: date */
+                expiry_on?: string | null;
+            }[];
+            invoice?: {
+                number?: string;
+                /** Format: date */
+                invoice_date?: string;
+            } | null;
         };
         /** StoreItemCategoryRequest */
         StoreItemCategoryRequest: {
@@ -1482,6 +1837,21 @@ export interface components {
             phone?: string | null;
             active?: boolean;
         };
+        /** StorePurchaseOrderRequest */
+        StorePurchaseOrderRequest: {
+            supplier_id: number;
+            outlet_id: number;
+            /** Format: date */
+            ordered_on?: string | null;
+            /** Format: date */
+            expected_on?: string | null;
+            notes?: string | null;
+            lines: {
+                item_id: number;
+                quantity: number;
+                unit_price_paisa?: number | null;
+            }[];
+        };
         /** StoreRecipeLineRequest */
         StoreRecipeLineRequest: {
             item_id: number;
@@ -1497,6 +1867,17 @@ export interface components {
             yield_quantity: number;
             notes?: string | null;
             active?: boolean;
+        };
+        /** StoreRequisitionRequest */
+        StoreRequisitionRequest: {
+            outlet_id: number;
+            /** Format: date */
+            needed_on?: string | null;
+            notes?: string | null;
+            lines: {
+                item_id: number;
+                quantity: number;
+            }[];
         };
         /** StoreRoleRequest */
         StoreRoleRequest: {
@@ -1645,6 +2026,24 @@ export interface components {
             password_confirmation?: string;
         };
         /**
+         * UpdatePurchaseOrderRequest
+         * @description Only a draft can be edited; `lines`, when sent, replace the old ones.
+         */
+        UpdatePurchaseOrderRequest: {
+            supplier_id?: number;
+            outlet_id?: number;
+            /** Format: date */
+            ordered_on?: string;
+            /** Format: date */
+            expected_on?: string | null;
+            notes?: string | null;
+            lines?: {
+                item_id: number;
+                quantity: number;
+                unit_price_paisa?: number | null;
+            }[];
+        };
+        /**
          * UpdateRecipeLineRequest
          * @description The item of a line is fixed: another item is another line.
          */
@@ -1652,6 +2051,20 @@ export interface components {
             quantity?: number;
             /** @description Under 100: a line cannot lose everything it needs. */
             trim_loss_percent?: number | null;
+        };
+        /**
+         * UpdateRequisitionRequest
+         * @description Only a draft can be edited; `lines`, when sent, replace the old ones.
+         */
+        UpdateRequisitionRequest: {
+            outlet_id?: number;
+            /** Format: date */
+            needed_on?: string | null;
+            notes?: string | null;
+            lines?: {
+                item_id: number;
+                quantity: number;
+            }[];
         };
         /** UpdateRoleRequest */
         UpdateRoleRequest: {
@@ -1665,6 +2078,7 @@ export interface components {
             phone?: string | null;
             /** Format: email */
             email?: string | null;
+            price_alert_percent?: number;
         };
         /** UpdateStorageAreaRequest */
         UpdateStorageAreaRequest: {
@@ -2160,6 +2574,116 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "delivery.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreDeliveryRequest"];
+            };
+        };
+        responses: {
+            /** @description `DeliveryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeliveryResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "deliveries.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `DeliveryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeliveryResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "deliveries.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The delivery ID */
+                delivery: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `DeliveryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeliveryResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.health": {
         parameters: {
             query?: never;
@@ -2177,6 +2701,83 @@ export interface operations {
                     "application/json": string;
                 };
             };
+        };
+    };
+    "invoices.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `InvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InvoiceResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "invoices.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice ID */
+                invoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `InvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InvoiceResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "items.index": {
@@ -3443,6 +4044,303 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "priceHistory.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PriceHistoryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceHistoryResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "purchaseOrder.move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovePurchaseOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /**
+             * @description An error
+             *
+             *     An error
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    } | {
+                        /**
+                         * @description Error overview.
+                         * @example Goods were already delivered. Close the order instead.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "purchase-orders.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "purchase-orders.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorePurchaseOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "purchase-orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchase-orders.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdatePurchaseOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be edited.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "purchase-orders.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be deleted. Cancel it instead.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "recipes.index": {
         parameters: {
             query?: never;
@@ -3802,6 +4700,292 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "requisition.move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The requisition ID */
+                requisition: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveRequisitionRequest"];
+            };
+        };
+        responses: {
+            /** @description `RequisitionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RequisitionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "requisition.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The requisition ID */
+                requisition: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderRequisitionRequest"];
+            };
+        };
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only an approved requisition can be ordered.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "requisitions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `RequisitionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RequisitionResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "requisitions.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreRequisitionRequest"];
+            };
+        };
+        responses: {
+            /** @description `RequisitionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RequisitionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "requisitions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The requisition ID */
+                requisition: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RequisitionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RequisitionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "requisitions.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The requisition ID */
+                requisition: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateRequisitionRequest"];
+            };
+        };
+        responses: {
+            /** @description `RequisitionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RequisitionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be edited.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "requisitions.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The requisition ID */
+                requisition: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be deleted. Cancel it instead.
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "roles.index": {
