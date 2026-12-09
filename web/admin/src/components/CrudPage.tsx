@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { ApiError } from '@orvyx/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
@@ -30,6 +31,14 @@ export interface RowAction {
   confirm?: (row: Row) => string
   run: (row: Row) => Promise<unknown>
   done?: string
+}
+
+/** A button on each row that opens another screen (the lines of a recipe). Shown when the user holds `permission`. */
+export interface RowLink {
+  label: string
+  icon: string
+  permission: string
+  to: (row: Row) => string
 }
 
 export interface CrudField {
@@ -70,6 +79,7 @@ export interface CrudConfig {
   rowCanEdit?: (row: Row) => boolean
   rowCanDelete?: (row: Row) => boolean
   rowActions?: RowAction[]
+  rowLinks?: RowLink[]
   /**
    * Rows become draggable. Dropping sends the new order of the rows sharing `group` (all rows when omitted) as
    * `PUT endpoint {ids}`. Needs `${key}.update`.
@@ -97,6 +107,7 @@ function formSize(fields: CrudField[]): 'md' | 'lg' | 'xl' {
 
 export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const can = useAuth((s) => s.can)
   const [page, setPage] = useState(1)
   const [query, setQuery] = useState<Record<string, string>>({})
@@ -171,6 +182,9 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const meta = list.data?.meta
   const actions = (row: Row): ReactNode => (
     <span className="inline-flex gap-2">
+      {(config.rowLinks ?? []).filter((l) => can(l.permission)).map((l) => (
+        <IconButton key={l.label} variant="row" icon={l.icon} label={l.label} onClick={() => void navigate(l.to(row))} />
+      ))}
       {visibleActions(row).map((a) => (
         <IconButton key={a.label} variant="row" icon={a.icon} label={a.label} onClick={() => runAction(a, row)} />
       ))}
@@ -212,7 +226,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           rows={rows}
           rowKey={(r) => r.id}
           loading={list.isPending}
-          actions={canUpdate || canDelete || (config.rowActions?.length ?? 0) > 0 ? actions : undefined}
+          actions={canUpdate || canDelete || (config.rowActions?.length ?? 0) + (config.rowLinks?.length ?? 0) > 0 ? actions : undefined}
           onDropRow={config.reorder && canUpdate ? onDropRow : undefined}
           sort={query.sort}
           onSort={(sort) => setParam('sort', sort)}

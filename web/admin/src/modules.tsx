@@ -48,7 +48,94 @@ const catalogs = [
  * Admin modules are data. Each entry becomes a route (`path`, gated by `${key}.view`) and a CrudPage.
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
+/** The lines of one recipe: a plain CrudPage over the nested endpoint, shown at /recipes/:id/lines. */
+export function recipeLinesConfig(recipeId: string): CrudConfig {
+  return {
+    key: 'recipe_lines',
+    path: '/recipes',
+    title: 'Recipe lines',
+    noun: 'Line',
+    endpoint: `/v1/recipes/${recipeId}/lines`,
+    rowLabel: (r) => text(r.item),
+    columns: [
+      { key: 'item', header: 'Item', render: (r) => `${text(r.item)} (${text(r.item_code)})` },
+      { key: 'quantity', header: 'Usable quantity', render: (r) => `${text(r.quantity)} ${text(r.unit)}` },
+      { key: 'trim_loss_percent', header: 'Trim loss', render: (r) => `${text(r.trim_loss_percent)}%` },
+    ],
+    fields: [
+      pick('item_id', 'Item', '/v1/items', (i) => `${text(i.name)} (${text(i.code)})`, { when: onCreate, optionsFrom: { endpoint: '/v1/items', filter: (i: Record<string, unknown>) => i.active === true, map: (i: Record<string, unknown>) => ({ value: i.id as number, label: `${text(i.name)} (${text(i.code)})` }) } }),
+      { name: 'quantity', label: 'Usable quantity (in the item\'s recipe unit)', required: true, hint: 'What ends up in the dish, after trimming.' },
+      { name: 'trim_loss_percent', label: 'Trim loss %', initial: '0', hint: 'Lost in preparation, e.g. peel or bone. Under 100.' },
+    ],
+  }
+}
+
 export const modules: CrudConfig[] = [
+  {
+    key: 'recipes',
+    path: '/recipes',
+    title: 'Recipes',
+    noun: 'Recipe',
+    endpoint: '/v1/recipes',
+    search: true,
+    filters: [{ name: 'kind', label: 'Kind', options: [{ value: 'dish', label: 'Dish' }, { value: 'sub_recipe', label: 'Sub-recipe' }] }, activeFilter],
+    rowLabel: (r) => text(r.name),
+    rowLinks: [{ label: 'Lines', icon: 'list', permission: 'recipe_lines.view', to: (r) => `/recipes/${r.id}/lines` }],
+    columns: [
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'kind', header: 'Kind', render: (r) => (r.is_sub_recipe ? `Makes ${text(r.output_item)}` : 'Dish') },
+      { key: 'yield_quantity', header: 'Yield', render: (r) => `${text(r.yield_quantity)} ${text(r.yield_unit)}` },
+      {
+        key: 'cost',
+        header: 'Cost',
+        render: (r) => {
+          if (!r.cost_complete) return `No price for ${(r.missing_items as string[]).join(', ')}`
+
+          return r.is_sub_recipe ? `৳${formatTaka(r.cost_paisa)} for the yield` : `৳${formatTaka(r.cost_per_portion_paisa)} a portion`
+        },
+      },
+      activeColumn,
+    ],
+    fields: [
+      { name: 'name', label: 'Name', required: true },
+      pick('output_item_id', 'Makes this prepared item', '/v1/items', (i) => `${text(i.name)} (${text(i.code)})`, {
+        required: false,
+        hint: 'Leave blank for a dish. A sub-recipe makes a prepared item that other recipes can use.',
+        optionsFrom: { endpoint: '/v1/items', filter: (i: Record<string, unknown>) => i.type === 'prepared', map: (i: Record<string, unknown>) => ({ value: i.id as number, label: `${text(i.name)} (${text(i.code)})` }) },
+      }),
+      { name: 'yield_quantity', label: 'Yield', required: true, hint: 'Portions for a dish; for a sub-recipe, how much it makes in the item\'s recipe unit.' },
+      { name: 'notes', label: 'Method and notes', type: 'textarea' },
+      activeField,
+    ],
+  },
+  {
+    key: 'menu_items',
+    path: '/menu-items',
+    title: 'Menu items',
+    noun: 'Menu item',
+    endpoint: '/v1/menu-items',
+    search: true,
+    filters: [activeFilter],
+    rowLabel: (r) => text(r.name),
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'recipe', header: 'Recipe' },
+      { key: 'selling_price_paisa', header: 'Price', sortable: true, render: (r) => `৳${formatTaka(r.selling_price_paisa)}` },
+      { key: 'cost_per_portion_paisa', header: 'Cost', render: (r) => (r.cost_complete ? `৳${formatTaka(r.cost_per_portion_paisa)}` : 'Incomplete') },
+      { key: 'food_cost_percent', header: 'Food cost', render: (r) => (r.food_cost_percent === null ? '' : `${text(r.food_cost_percent)}%`) },
+      activeColumn,
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true },
+      { name: 'name', label: 'Name', required: true },
+      pick('recipe_id', 'Recipe', '/v1/recipes', (r) => text(r.name), {
+        optionsFrom: { endpoint: '/v1/recipes', filter: (r: Record<string, unknown>) => r.is_sub_recipe === false, map: (r: Record<string, unknown>) => ({ value: r.id as number, label: text(r.name) }) },
+      }),
+      { name: 'selling_price_paisa', label: 'Selling price (৳)', type: 'money', required: true },
+      activeField,
+    ],
+  },
   {
     key: 'items',
     path: '/items',

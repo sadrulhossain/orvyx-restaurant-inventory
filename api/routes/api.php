@@ -15,11 +15,14 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeMenusController;
 use App\Http\Controllers\Api\V1\MeNotificationController;
 use App\Http\Controllers\Api\V1\MenuController;
+use App\Http\Controllers\Api\V1\MenuItemController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\OutletController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\RecipeController;
+use App\Http\Controllers\Api\V1\RecipeLineController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
@@ -104,6 +107,11 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('outlets', OutletController::class);
         Route::apiResource('storage-areas', StorageAreaController::class);
         Route::apiResource('catalog-entries', CatalogEntryController::class)->except(['destroy']);
+
+        // Recipes: lines belong to their recipe
+        Route::apiResource('recipes', RecipeController::class);
+        Route::apiResource('recipes.lines', RecipeLineController::class)->scoped();
+        Route::apiResource('menu-items', MenuItemController::class);
 
         // <make:module routes> new modules register their routes above this line
     });

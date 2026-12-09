@@ -70,7 +70,7 @@ class ItemController extends Controller
     public function destroy(Item $item): Response
     {
         Gate::authorize('delete', $item);
-        abort_if($item->supplierItems()->exists(), 409, 'Suppliers list this item. Deactivate it instead.');
+        abort_if($item->unitsLocked(), 409, 'Suppliers or recipes use this item. Deactivate it instead.');
         $item->delete();
 
         return response()->noContent();

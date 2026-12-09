@@ -545,6 +545,46 @@ export interface paths {
         patch: operations["menu.update"];
         trace?: never;
     };
+    "/v1/menu-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List menu items
+         * @description With cost per portion, food cost percent and margin, all calculated from current supplier prices. They are null while an item of the recipe has no price (`missing_items` names them).
+         */
+        get: operations["menu-items.index"];
+        put?: never;
+        /** Create a menu item */
+        post: operations["menu-items.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/menu-items/{menuItem}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a menu item */
+        get: operations["menu-items.show"];
+        /** Update a menu item */
+        put: operations["menu-items.update"];
+        post?: never;
+        /** Delete a menu item */
+        delete: operations["menu-items.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/notification-templates": {
         parameters: {
             query?: never;
@@ -632,6 +672,89 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List recipes
+         * @description `kind` is `dish` or `sub_recipe`. Costs are calculated from current supplier prices.
+         */
+        get: operations["recipes.index"];
+        put?: never;
+        /**
+         * Create a recipe
+         * @description With `output_item_id` (a prepared item) it is a sub-recipe and `yield_quantity` is in that item's recipe unit; without, a dish and the yield is portions.
+         */
+        post: operations["recipes.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{recipe}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a recipe */
+        get: operations["recipes.show"];
+        /** Update a recipe */
+        put: operations["recipes.update"];
+        post?: never;
+        /** Delete a recipe and its lines */
+        delete: operations["recipes.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{recipe}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the lines of a recipe */
+        get: operations["recipes.lines.index"];
+        put?: never;
+        /**
+         * Add a line to a recipe
+         * @description `quantity` is the usable amount in the item's recipe unit; `trim_loss_percent` is what is lost preparing it. The item may be a prepared item made by another recipe, never by this one.
+         */
+        post: operations["recipes.lines.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recipes/{recipe}/lines/{line}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a line */
+        get: operations["recipes.lines.show"];
+        /** Update a line */
+        put: operations["recipes.lines.update"];
+        post?: never;
+        /** Delete a line */
+        delete: operations["recipes.lines.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1214,6 +1337,21 @@ export interface components {
             stock_per_purchase: string | null;
             recipe_per_stock: string | null;
         };
+        /** MenuItemResource */
+        MenuItemResource: {
+            id: number;
+            code: string;
+            name: string;
+            recipe_id: number;
+            recipe: string;
+            selling_price_paisa: number;
+            active: boolean;
+            cost_per_portion_paisa: number | null;
+            food_cost_percent: string | null;
+            margin_paisa: number | null;
+            cost_complete: boolean;
+            missing_items: string[];
+        };
         /** MenuResource */
         MenuResource: {
             id: number;
@@ -1245,6 +1383,34 @@ export interface components {
             address: string | null;
             phone: string | null;
             active: boolean;
+        };
+        /** RecipeLineResource */
+        RecipeLineResource: {
+            id: number;
+            recipe_id: number;
+            item_id: number;
+            item: string;
+            item_code: string;
+            quantity: string;
+            unit: string | null;
+            trim_loss_percent: string;
+        };
+        /** RecipeResource */
+        RecipeResource: {
+            id: number;
+            name: string;
+            output_item_id: number | null;
+            output_item: string | null;
+            is_sub_recipe: boolean;
+            yield_quantity: string;
+            yield_unit: string;
+            notes: string | null;
+            active: boolean;
+            /** @description The whole yield; per portion for a dish. Null per portion while an item has no price. */
+            cost_paisa: number;
+            cost_per_portion_paisa: number | null;
+            cost_complete: boolean;
+            missing_items: string[];
         };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
@@ -1298,6 +1464,15 @@ export interface components {
             stock_per_purchase?: number | null;
             recipe_per_stock?: number | null;
         };
+        /** StoreMenuItemRequest */
+        StoreMenuItemRequest: {
+            code: string;
+            name: string;
+            /** @description A menu item sells portions, so its recipe is a dish, not a sub-recipe. */
+            recipe_id: number;
+            selling_price_paisa: number;
+            active?: boolean;
+        };
         /** StoreOutletRequest */
         StoreOutletRequest: {
             code: string;
@@ -1305,6 +1480,22 @@ export interface components {
             is_central_kitchen?: boolean;
             address?: string | null;
             phone?: string | null;
+            active?: boolean;
+        };
+        /** StoreRecipeLineRequest */
+        StoreRecipeLineRequest: {
+            item_id: number;
+            quantity: number;
+            /** @description Under 100: a line cannot lose everything it needs. */
+            trim_loss_percent?: number | null;
+        };
+        /** StoreRecipeRequest */
+        StoreRecipeRequest: {
+            name: string;
+            /** @description Only a prepared item can be made by a sub-recipe, and by one recipe only. */
+            output_item_id?: number | null;
+            yield_quantity: number;
+            notes?: string | null;
             active?: boolean;
         };
         /** StoreRoleRequest */
@@ -1415,6 +1606,15 @@ export interface components {
         UpdateItemCategoryRequest: {
             name?: string;
         };
+        /** UpdateMenuItemRequest */
+        UpdateMenuItemRequest: {
+            code: string;
+            name: string;
+            /** @description A menu item sells portions, so its recipe is a dish, not a sub-recipe. */
+            recipe_id: number;
+            selling_price_paisa: number;
+            active?: boolean;
+        };
         /** UpdateMenuRequest */
         UpdateMenuRequest: {
             title?: string;
@@ -1443,6 +1643,15 @@ export interface components {
             current_password?: string;
             password?: string;
             password_confirmation?: string;
+        };
+        /**
+         * UpdateRecipeLineRequest
+         * @description The item of a line is fixed: another item is another line.
+         */
+        UpdateRecipeLineRequest: {
+            quantity?: number;
+            /** @description Under 100: a line cannot lose everything it needs. */
+            trim_loss_percent?: number | null;
         };
         /** UpdateRoleRequest */
         UpdateRoleRequest: {
@@ -2136,7 +2345,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Error overview.
-                         * @example Suppliers list this item. Deactivate it instead.
+                         * @example Suppliers or recipes use this item. Deactivate it instead.
                          */
                         message: string;
                     };
@@ -2787,6 +2996,169 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "menu-items.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `MenuItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MenuItemResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "menu-items.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreMenuItemRequest"];
+            };
+        };
+        responses: {
+            /** @description `MenuItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MenuItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "menu-items.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The menu item ID */
+                menuItem: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MenuItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MenuItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "menu-items.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The menu item ID */
+                menuItem: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMenuItemRequest"];
+            };
+        };
+        responses: {
+            /** @description `MenuItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MenuItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "menu-items.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The menu item ID */
+                menuItem: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "notificationTemplate.index": {
         parameters: {
             query?: never;
@@ -3069,6 +3441,367 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "recipes.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `RecipeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "recipes.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreRecipeRequest"];
+            };
+        };
+        responses: {
+            /** @description `RecipeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "recipes.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RecipeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "recipes.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RecipeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "recipes.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /**
+             * @description An error
+             *
+             *     An error
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Menu items sell this recipe.
+                         */
+                        message: string;
+                    } | {
+                        /**
+                         * @description Error overview.
+                         * @example Other recipes use the item this recipe makes.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "recipes.lines.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `RecipeLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeLineResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "recipes.lines.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreRecipeLineRequest"];
+            };
+        };
+        responses: {
+            /** @description `RecipeLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeLineResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "recipes.lines.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RecipeLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeLineResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "recipes.lines.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecipeLineRequest"];
+            };
+        };
+        responses: {
+            /** @description `RecipeLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecipeLineResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "recipes.lines.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The recipe ID */
+                recipe: number;
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "roles.index": {
