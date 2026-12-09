@@ -20,4 +20,11 @@ return [
         'email' => true,
     ],
 
+    'purchasing.price_changed' => [
+        'subject' => 'Price change: {item}',
+        'body' => '{supplier} charged {new} for {item}, {change} from the last price of {old}.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
 ];

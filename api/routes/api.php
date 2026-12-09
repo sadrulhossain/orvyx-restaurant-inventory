@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\CatalogEntryController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\ItemCategoryController;
 use App\Http\Controllers\Api\V1\ItemCategoryCsvController;
 use App\Http\Controllers\Api\V1\ItemController;
@@ -20,9 +22,12 @@ use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\OutletController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PriceHistoryController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RecipeLineController;
+use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
@@ -112,6 +117,17 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('recipes', RecipeController::class);
         Route::apiResource('recipes.lines', RecipeLineController::class)->scoped();
         Route::apiResource('menu-items', MenuItemController::class);
+
+        // Purchasing: documents move along their flow through `move`; receiving creates deliveries under their order
+        Route::post('requisitions/{requisition}/move', [RequisitionController::class, 'move']);
+        Route::post('requisitions/{requisition}/order', [RequisitionController::class, 'order']);
+        Route::apiResource('requisitions', RequisitionController::class);
+        Route::post('purchase-orders/{purchase_order}/move', [PurchaseOrderController::class, 'move']);
+        Route::post('purchase-orders/{purchase_order}/deliveries', [DeliveryController::class, 'store']);
+        Route::apiResource('purchase-orders', PurchaseOrderController::class);
+        Route::apiResource('deliveries', DeliveryController::class)->only(['index', 'show']);
+        Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show']);
+        Route::get('price-history', [PriceHistoryController::class, 'index']);
 
         // <make:module routes> new modules register their routes above this line
     });

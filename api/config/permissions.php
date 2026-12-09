@@ -115,6 +115,30 @@ return [
             'update' => 'Edit menu items',
             'delete' => 'Delete menu items',
         ],
+        'requisitions' => [
+            'view' => 'View requisitions',
+            'create' => 'Create requisitions',
+            'update' => 'Edit and submit requisitions',
+            'delete' => 'Delete requisitions',
+            'approve' => 'Approve or reject requisitions',
+        ],
+        'purchase_orders' => [
+            'view' => 'View purchase orders',
+            'create' => 'Create purchase orders',
+            'update' => 'Edit, submit and close purchase orders',
+            'delete' => 'Delete purchase orders',
+            'approve' => 'Approve purchase orders',
+        ],
+        'deliveries' => [
+            'view' => 'View deliveries',
+            'create' => 'Receive deliveries',
+        ],
+        'invoices' => [
+            'view' => 'View supplier invoices',
+        ],
+        'price_history' => [
+            'view' => 'View price history',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -135,14 +159,14 @@ return [
             'recipes.view', 'recipes.create', 'recipes.update', 'recipes.delete', 'recipe_lines.view', 'recipe_lines.create', 'recipe_lines.update', 'recipe_lines.delete', 'menu_items.view', 'menu_items.create', 'menu_items.update', 'menu_items.delete',
             'units.view', 'units.create', 'units.update', 'units.delete', 'unit_conversions.view', 'unit_conversions.create', 'unit_conversions.update', 'unit_conversions.delete', 'item_categories.view', 'item_categories.create', 'item_categories.update', 'item_categories.delete', 'items.view', 'items.create', 'items.update', 'items.delete', 'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_items.view', 'supplier_items.create', 'supplier_items.update', 'supplier_items.delete', 'outlets.view', 'outlets.create', 'outlets.update', 'outlets.delete', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'storage_areas.delete', 'catalog_entries.view', 'catalog_entries.create', 'catalog_entries.update',
         ],
-        'owner' => ['dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view'],
-        'purchase_officer' => ['dashboard.view', 'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_items.view', 'supplier_items.create', 'supplier_items.update', 'supplier_items.delete', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view'],
-        'store_manager' => ['dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'item_categories.create', 'item_categories.update', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view'],
-        'storekeeper' => ['dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'outlets.view', 'storage_areas.view'],
+        'owner' => ['dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.approve', 'purchase_orders.view', 'purchase_orders.approve', 'deliveries.view', 'invoices.view', 'price_history.view'],
+        'purchase_officer' => ['dashboard.view', 'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_items.view', 'supplier_items.create', 'supplier_items.update', 'supplier_items.delete', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.delete', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.delete', 'deliveries.view', 'invoices.view', 'price_history.view'],
+        'store_manager' => ['dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'item_categories.create', 'item_categories.update', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'purchase_orders.view', 'deliveries.view', 'deliveries.create', 'price_history.view'],
+        'storekeeper' => ['dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'outlets.view', 'storage_areas.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'purchase_orders.view', 'deliveries.view', 'deliveries.create'],
         'head_chef' => ['dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipes.create', 'recipes.update', 'recipes.delete', 'recipe_lines.view', 'recipe_lines.create', 'recipe_lines.update', 'recipe_lines.delete', 'menu_items.view', 'menu_items.create', 'menu_items.update', 'menu_items.delete'],
         'kitchen_staff' => ['dashboard.view', 'items.view', 'units.view', 'storage_areas.view'],
-        'accounts_officer' => ['dashboard.view', 'items.view', 'suppliers.view', 'supplier_items.view', 'menu_items.view'],
-        'outlet_manager' => ['dashboard.view', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'storage_areas.delete', 'outlets.view', 'outlets.update', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view'],
+        'accounts_officer' => ['dashboard.view', 'items.view', 'suppliers.view', 'supplier_items.view', 'menu_items.view', 'purchase_orders.view', 'deliveries.view', 'invoices.view', 'price_history.view'],
+        'outlet_manager' => ['dashboard.view', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'storage_areas.delete', 'outlets.view', 'outlets.update', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'purchase_orders.view'],
         'viewer' => ['dashboard.view'],
     ],
 

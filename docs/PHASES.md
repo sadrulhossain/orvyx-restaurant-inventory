@@ -7,7 +7,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS0 | Project base, trim, config catalogs, default roles | 2 | `feature/phase-rs0-fork-rename-trim-config-catalogs` |
 | [x] | RS1 | Master data, units, outlets, CSV import | 3 | `feature/phase-rs1-master-data-units-outlets` |
 | [x] | RS2 | Recipes, sub-recipes, menu items, food cost | 4 | `feature/phase-rs2-recipes-menu-food-cost` |
-| [ ] | RS3 | Purchasing, receiving, price history | 5.5 | `feature/phase-rs3-purchasing-receiving` |
+| [x] | RS3 | Purchasing, receiving, price history | 5.5 | `feature/phase-rs3-purchasing-receiving` |
 | [ ] | RS4 | Stock ledger, transfers, prep, wastage, expiry, reorder | 5.5 | `feature/phase-rs4-stock-ledger-store` |
 | [ ] | RS5 | Payments register | 2.5 | `feature/phase-rs5-payments-register` |
 | [ ] | RS6 | Stocktake, sales import, usage variance | 4 | `feature/phase-rs6-stocktake-sales-variance` |
