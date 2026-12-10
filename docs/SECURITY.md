@@ -14,10 +14,10 @@ Gates (part of `sh scripts/check.sh`): `php artisan security:routes`, `composer 
 | CORS | closed unless `CORS_ALLOWED_ORIGINS` lists an origin |
 | Uploads | images checked by content, random names, served as static files |
 | Secrets | secret settings encrypted and write-only |
-| Audit | append-only (model and database trigger), sensitive values redacted; sign-in and sign-out are not logged |
+| Audit | append-only (model and database trigger; only the retention purge may delete old entries), sensitive values redacted; sign-in and sign-out are not logged |
 
 ## Open
 
 - The development CSP allows `'unsafe-inline'` and `'unsafe-eval'`; check the production policy before release.
-- The audit log has no purge; plan disk for it.
+- The audit log is kept forever unless `audit_retention_days` is set (minimum 30); the daily `audit:purge` then removes older entries and logs the purge. Plan disk for it otherwise.
 - Image scans (Trivy) have not been run for this application; do so in the hardening phase.

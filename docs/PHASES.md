@@ -14,5 +14,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS7 | Reports, alerts, station PINs, hardening, demo data, docs | 3.5 | `feature/phase-rs7-reports-pins-hardening` |
 | [x] | RS8 | Admin screen for staff PINs | 0.5 | `feature/phase-rs8-staff-pin-screen` |
 | [x] | RS9 | Staff picker on station screens | 0.5 | `feature/phase-rs9-station-staff-picker` |
+| [x] | RS10 | Audit log purge | 0.5 | `feature/phase-rs10-audit-log-purge` |
 
 Before RS2: collect one restaurant's recipe cards, stock sheet and delivery challan.

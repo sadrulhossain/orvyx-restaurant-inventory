@@ -31,6 +31,8 @@ return [
         'expiry_alert_days' => ['type' => 'integer', 'default' => 7, 'public' => false, 'rules' => ['required', 'integer', 'between:0,365']],
         // A usage gap (after wastage) above this percent of expected usage is flagged in the variance report.
         'usage_variance_percent' => ['type' => 'integer', 'default' => 5, 'public' => false, 'rules' => ['required', 'integer', 'between:0,100']],
+        // Audit entries older than this many days are removed by the daily audit:purge (never fewer than 30 days). 0 keeps everything.
+        'audit_retention_days' => ['type' => 'integer', 'default' => 0, 'public' => false, 'rules' => ['required', 'integer', 'between:0,3650']],
     ],
 
 ];
