@@ -4,6 +4,7 @@ use App\Models\AuditLog;
 use App\Models\Menu;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\AuditPurge;
 use App\Support\Settings;
 use Database\Seeders\AuditModuleSeeder;
 use Illuminate\Database\QueryException;
@@ -93,4 +94,24 @@ it('seeds its menu entry idempotently', function () {
     $this->seed(AuditModuleSeeder::class);
 
     expect(Menu::where('permission_name', 'audit.view')->count())->toBe(1);
+});
+
+it('purges entries past the retention setting and logs the purge', function () {
+    $this->travel(-40)->days();
+    $old = Audit::record('old');
+    $this->travelBack();
+    $recent = Audit::record('recent');
+
+    expect(AuditPurge::run())->toBe(0); // default 0 keeps everything
+
+    Settings::set(['audit_retention_days' => 30]);
+    expect(AuditPurge::run())->toBe(1)
+        ->and(AuditLog::whereKey($old->id)->exists())->toBeFalse()
+        ->and(AuditLog::whereKey($recent->id)->exists())->toBeTrue()
+        ->and(AuditLog::where('event', 'purged')->first()->new_values['removed'])->toBe(1);
+
+    // a retention below 30 days is treated as 30, and the table stays protected outside a purge
+    Settings::set(['audit_retention_days' => 1]);
+    expect(AuditPurge::run())->toBe(0)
+        ->and(fn () => DB::table('audit_logs')->delete())->toThrow(QueryException::class);
 });

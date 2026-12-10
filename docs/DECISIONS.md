@@ -54,3 +54,6 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 
 ## 017 — Staff picker
 2026-12-17. Station staff picker (RS9). Accounts holding `station_pins.identify` see a "Who is typing?" control in the top bar. The person picks their name from `station/staff`, enters the PIN, and the token from `station/identify` is kept in memory only (never stored in the browser) and sent as `X-Staff-Token` on every request by the API client (new `getHeaders` option). It is dropped when it expires (ten minutes, as the API) or on "Not me"; a wrong PIN shows a plain message, a locked one says to ask a manager. No automatic re-prompt before an entry and no idle timeout beyond the ten minutes.
+
+## 018 — Audit log purge
+2026-12-18. The audit log stays append-only for everyone except one daily job (RS10). The setting `audit_retention_days` (default 0 = keep everything; any other value is treated as at least 30) tells `audit:purge`, scheduled 03:30 Asia/Dhaka, to delete entries older than that. The database trigger still refuses updates and refuses deletes unless the transaction sets `app.audit_purge`, which only `App\Support\AuditPurge` does; the model still refuses both. Each purge that removes rows writes a `purged` entry with the count and cut-off. There is no screen or route to purge by hand; run `php artisan audit:purge`.
