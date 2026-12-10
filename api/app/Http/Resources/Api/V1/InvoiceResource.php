@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Models\Invoice;
+use App\Support\Payments;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,14 @@ class InvoiceResource extends JsonResource
             'delivery' => $this->delivery?->number,
             'invoice_date' => $this->invoice_date,
             'total_paisa' => $this->total_paisa,
+            'paid_paisa' => $this->paid(),
+            'outstanding_paisa' => $this->total_paisa - $this->paid(),
+            'payment_status' => Payments::status($this->total_paisa, $this->paid()),
         ];
+    }
+
+    private function paid(): int
+    {
+        return (int) ($this->resource->getAttribute('allocations_sum_amount_paisa') ?? $this->allocations()->sum('amount_paisa'));
     }
 }

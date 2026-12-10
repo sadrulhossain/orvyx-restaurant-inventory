@@ -25,6 +25,8 @@ use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\OutletController;
 use App\Http\Controllers\Api\V1\ParLevelController;
+use App\Http\Controllers\Api\V1\PaymentAgeingController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PrepRunController;
 use App\Http\Controllers\Api\V1\PriceHistoryController;
@@ -45,6 +47,7 @@ use App\Http\Controllers\Api\V1\SupplierCsvController;
 use App\Http\Controllers\Api\V1\SupplierItemController;
 use App\Http\Controllers\Api\V1\SupplierItemCsvController;
 use App\Http\Controllers\Api\V1\SupplierReturnController;
+use App\Http\Controllers\Api\V1\SupplierStatementController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
@@ -166,6 +169,13 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('par-levels', ParLevelController::class)->parameters(['par-levels' => 'par_level'])->only(['index'])->middleware('can:par_levels.view');
         Route::apiResource('par-levels', ParLevelController::class)->parameters(['par-levels' => 'par_level'])->only(['store', 'update']);
         Route::apiResource('par-levels', ParLevelController::class)->parameters(['par-levels' => 'par_level'])->only(['destroy'])->middleware('can:par_levels.delete');
+
+        // Payments register: payments are never edited or deleted; a mistake is reversed
+        Route::get('payments/ageing', [PaymentAgeingController::class, 'index'])->middleware('can:payment_reports.view');
+        Route::get('suppliers/{supplier}/statement', [SupplierStatementController::class, 'show'])->middleware('can:payment_reports.view');
+        Route::post('payments/{payment}/allocations', [PaymentController::class, 'allocate']);
+        Route::post('payments/{payment}/reverse', [PaymentController::class, 'reverse']);
+        Route::apiResource('payments', PaymentController::class)->only(['index', 'show', 'store']);
 
         // <make:module routes> new modules register their routes above this line
     });

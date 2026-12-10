@@ -17,6 +17,7 @@ class CatalogEntry extends Model
         'item_type' => 'item_types',
         'storage_area_type' => 'storage_area_types',
         'wastage_reason' => 'wastage_reasons',
+        'payment_method' => 'payments.methods',
     ];
 
     protected $attributes = ['active' => true];
