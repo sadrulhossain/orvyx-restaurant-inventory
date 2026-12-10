@@ -45,6 +45,8 @@ export interface ClientOptions {
   baseUrl: string
   /** Bearer token for authenticated routes; called per request. */
   getToken?: () => string | null | undefined | Promise<string | null | undefined>
+  /** Extra headers for every request, read per request (a station sends who is typing). */
+  getHeaders?: () => Record<string, string>
   fetch?: typeof fetch
   /** Default `?lang=` for public reads (`/v1/public/*`). */
   lang?: string
@@ -97,6 +99,7 @@ export function createClient(options: ClientOptions) {
     const headers: Record<string, string> = { Accept: 'application/json' }
     const token = await options.getToken?.()
     if (token) headers.Authorization = `Bearer ${token}`
+    Object.assign(headers, options.getHeaders?.())
 
     let body: BodyInit | undefined
     if (init.body instanceof FormData) {

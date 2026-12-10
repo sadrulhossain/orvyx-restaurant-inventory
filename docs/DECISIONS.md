@@ -51,3 +51,6 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 
 ## 016 — Staff PIN screen
 2026-12-16. Staff PINs (RS8) are managed on the Staff PINs screen in the Access menu, backed by `station-pins` (list, give, change, remove) under `station_pins.view/create/update/delete`; the RS7 `station_pins.manage` permission and the `users/{id}/pin` routes are gone. The list never shows a PIN; it shows whether the PIN is locked and when it was last used. Changing a PIN also unlocks it, which is how a manager unlocks a locked one. Only active (not suspended) users can be given a PIN, one each. Still not built: the staff picker on station screens.
+
+## 017 — Staff picker
+2026-12-17. Station staff picker (RS9). Accounts holding `station_pins.identify` see a "Who is typing?" control in the top bar. The person picks their name from `station/staff`, enters the PIN, and the token from `station/identify` is kept in memory only (never stored in the browser) and sent as `X-Staff-Token` on every request by the API client (new `getHeaders` option). It is dropped when it expires (ten minutes, as the API) or on "Not me"; a wrong PIN shows a plain message, a locked one says to ask a manager. No automatic re-prompt before an entry and no idle timeout beyond the ten minutes.

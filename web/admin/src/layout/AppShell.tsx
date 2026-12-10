@@ -4,6 +4,7 @@ import { signOut } from '../auth/signOut'
 import { useAuth } from '../auth/store'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
+import { StaffPicker } from '../components/StaffPicker'
 import { NotificationBell } from '../components/NotificationBell'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ToastHost } from '../components/Toast'
@@ -239,6 +240,7 @@ export function AppShell() {
           </button>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
+            <StaffPicker />
             <NotificationBell />
             <UserMenu />
           </div>
