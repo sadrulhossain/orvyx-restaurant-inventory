@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\StationPinResource;
 use App\Models\StationPin;
 use App\Models\User;
+use App\Support\ListQuery;
 use App\Support\StationPins;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 
 class StationPinController extends Controller
@@ -34,19 +37,45 @@ class StationPinController extends Controller
         return response()->json(['data' => ['token' => StationPins::identify($staff, $input['pin']), 'staff' => ['id' => $staff->id, 'name' => $staff->name], 'expires_in' => 600]]);
     }
 
-    /** Set or change a person's PIN (4 to 6 digits) */
-    public function update(Request $request, User $user): JsonResponse
+    /** List staff PINs (the PIN itself is never shown) */
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $input = $request->validate(['pin' => ['required', 'string', 'regex:/^\d{4,6}$/']]);
-        StationPins::set($user, $input['pin']);
+        $query = StationPin::query()->with('user')->join('users', 'users.id', '=', 'station_pins.user_id')->select('station_pins.*');
 
-        return response()->json(null, 204);
+        return StationPinResource::collection(ListQuery::apply(
+            $query,
+            $request,
+            search: ['users.name', 'users.email'],
+            sortable: ['last_used_at'],
+            default: 'id',
+        )->paginate(ListQuery::perPage($request))->withQueryString());
     }
 
-    /** Remove a person's PIN */
-    public function destroy(User $user): JsonResponse
+    /** Give a person a PIN (4 to 6 digits) */
+    public function store(Request $request): JsonResponse
     {
-        StationPin::query()->where('user_id', $user->id)->get()->each->delete();
+        $input = $request->validate([
+            'user_id' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('suspended_at'), Rule::unique('station_pins', 'user_id')],
+            'pin' => ['required', 'string', 'regex:/^\d{4,6}$/'],
+        ]);
+        StationPins::set(User::query()->findOrFail($input['user_id']), $input['pin']);
+
+        return (new StationPinResource(StationPin::query()->where('user_id', $input['user_id'])->with('user')->firstOrFail()))->response()->setStatusCode(201);
+    }
+
+    /** Change a PIN; this also unlocks it */
+    public function update(Request $request, StationPin $stationPin): StationPinResource
+    {
+        $input = $request->validate(['pin' => ['required', 'string', 'regex:/^\d{4,6}$/']]);
+        StationPins::set($stationPin->user, $input['pin']);
+
+        return new StationPinResource($stationPin->refresh()->load('user'));
+    }
+
+    /** Remove a PIN */
+    public function destroy(StationPin $stationPin): JsonResponse
+    {
+        $stationPin->delete();
 
         return response()->json(null, 204);
     }

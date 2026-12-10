@@ -12,6 +12,7 @@ class AccessModuleSeeder extends ModuleSeeder
                 ['title' => 'Users', 'permission' => 'users.view', 'path' => '/users', 'icon' => 'users', 'sort' => 10],
                 ['title' => 'Roles', 'permission' => 'roles.view', 'path' => '/roles', 'icon' => 'shield', 'sort' => 20],
                 ['title' => 'Menus', 'permission' => 'menus.view', 'path' => '/menus', 'icon' => 'list', 'sort' => 30],
+                ['title' => 'Staff PINs', 'permission' => 'station_pins.view', 'path' => '/station-pins', 'icon' => 'users', 'sort' => 40],
             ]],
         ];
     }

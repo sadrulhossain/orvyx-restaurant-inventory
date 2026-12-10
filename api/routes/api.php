@@ -201,8 +201,10 @@ Route::prefix('v1')->group(function (): void {
         Route::get('reports/wastage', [ReportController::class, 'wastage'])->middleware('can:wastage_reports.view');
         Route::get('station/staff', [StationPinController::class, 'staff'])->middleware('can:station_pins.identify');
         Route::post('station/identify', [StationPinController::class, 'identify'])->middleware(['can:station_pins.identify', 'throttle:station']);
-        Route::put('users/{user}/pin', [StationPinController::class, 'update'])->middleware('can:station_pins.manage');
-        Route::delete('users/{user}/pin', [StationPinController::class, 'destroy'])->middleware('can:station_pins.manage');
+        Route::apiResource('station-pins', StationPinController::class)->parameters(['station-pins' => 'station_pin'])->only(['index'])->middleware('can:station_pins.view');
+        Route::apiResource('station-pins', StationPinController::class)->parameters(['station-pins' => 'station_pin'])->only(['store'])->middleware('can:station_pins.create');
+        Route::apiResource('station-pins', StationPinController::class)->parameters(['station-pins' => 'station_pin'])->only(['update'])->middleware('can:station_pins.update');
+        Route::apiResource('station-pins', StationPinController::class)->parameters(['station-pins' => 'station_pin'])->only(['destroy'])->middleware('can:station_pins.delete');
 
         // <make:module routes> new modules register their routes above this line
     });
