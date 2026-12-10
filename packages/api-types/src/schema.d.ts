@@ -4,6 +4,44 @@
  */
 
 export interface paths {
+    "/v1/adjustments/{adjustment}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (writes the ledger entry; refused when a loss exceeds the stock) or reject a stock adjustment */
+        post: operations["adjustment.move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List stock adjustments */
+        get: operations["adjustments.index"];
+        put?: never;
+        /**
+         * Propose a stock adjustment
+         * @description `quantity` is signed (negative takes stock out). Nothing reaches the ledger until the adjustment is approved.
+         */
+        post: operations["adjustments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/attachments/{type}/{id}": {
         parameters: {
             query?: never;
@@ -245,6 +283,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/issue-requests/{issueRequest}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move an issue request along its flow
+         * @description `status` is submitted, approved, rejected, cancelled or issued. Approving and rejecting need `issue_requests.approve`;
+         *     issuing (stock leaves the area, oldest expiry first) needs `issue_requests.issue` and is refused when stock is short.
+         */
+        post: operations["issueRequest.move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/issue-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List issue requests */
+        get: operations["issue-requests.index"];
+        put?: never;
+        /** Create a draft request for stock from a storage area. Quantities are in each item's stock unit */
+        post: operations["issue-requests.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/issue-requests/{issueRequest}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an issue request with its lines */
+        get: operations["issue-requests.show"];
+        /** Update a draft request; `lines`, when sent, replace the old ones */
+        put: operations["issue-requests.update"];
+        post?: never;
+        /** Delete a draft request */
+        delete: operations["issue-requests.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/items": {
         parameters: {
             query?: never;
@@ -435,6 +531,23 @@ export interface paths {
          *     login page is ended separately by visiting `/logout`.
          */
         post: operations["v1.logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List lots with what is still on hand of each (`in_stock=1` hides used-up lots) */
+        get: operations["lot.index"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -746,6 +859,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/par-levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List par levels */
+        get: operations["par-levels.index"];
+        put?: never;
+        /** Set the reorder point (`min_quantity`) and par level (`par_quantity`) of an item at an outlet, in the item's stock unit */
+        post: operations["par-levels.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/par-levels/{parLevel}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a par level */
+        put: operations["par-levels.update"];
+        post?: never;
+        /** Delete a par level */
+        delete: operations["par-levels.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/permissions": {
         parameters: {
             query?: never;
@@ -759,6 +908,45 @@ export interface paths {
          *     declared in config/permissions.php, for the role matrix. The route is gated by `roles.view`.
          */
         get: operations["v1.permission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/prep-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List prep runs */
+        get: operations["prep-runs.index"];
+        put?: never;
+        /**
+         * Record a prep run of a sub-recipe
+         * @description `batches` is how many times the recipe was made. Its ingredients (with trim loss, oldest expiry first) leave the storage area
+         *     and the made item arrives as a new lot costed from what was used. Refused when an ingredient is short.
+         */
+        post: operations["prep-runs.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/prep-runs/{prepRun}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a prep run */
+        get: operations["prep-runs.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1139,6 +1327,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/stock/expiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock that is expired or expires soon
+         * @description Lots still on hand whose expiry date is within `days` (default the `expiry_alert_days` setting) of today, soonest first.
+         *     `days_left` is negative once expired. Filter with `outlet_id`.
+         */
+        get: operations["stockAlert.expiring"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stock/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Low stock and suggested orders
+         * @description Items at or under their reorder point (`min_quantity`) at an outlet, with what is already on order (approved purchase orders not yet
+         *     received) and the quantity that brings stock up to par, in the stock unit and rounded up in the purchase unit.
+         *     Filter with `outlet_id`.
+         */
+        get: operations["stockAlert.reorder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock on hand
+         * @description One row per item and storage area: the sum of ledger entries in the item's stock unit, and its value in whole paisa
+         *     (sum of quantity x lot cost). Filter with `outlet_id`, `storage_area_id`, `item_id`, `search` (item name or code).
+         */
+        get: operations["stockBalance.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stock-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The stock ledger, newest first. Quantities are signed, in the item's stock unit */
+        get: operations["stockEntry.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/storage-areas": {
         parameters: {
             query?: never;
@@ -1320,6 +1589,85 @@ export interface paths {
          */
         post: operations["supplierItemCsv.import"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/supplier-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List returns to suppliers */
+        get: operations["supplier-returns.index"];
+        put?: never;
+        /** Return stock of one lot to its supplier; the quantity leaves the storage area and its cost is kept as `value_paisa` */
+        post: operations["supplier-returns.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transfers/{transfer}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a transfer along its flow
+         * @description `status` is sent (the stock leaves the source area, oldest expiry first), received (it arrives in the destination with the
+         *     same lots and costs) or cancelled (drafts only). Sending needs `transfers.update`, receiving `transfers.receive`.
+         */
+        post: operations["transfer.move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transfers */
+        get: operations["transfers.index"];
+        put?: never;
+        /**
+         * Create a draft transfer
+         * @description Quantities are in each item's stock unit. A line without a lot takes the oldest expiry first when the transfer is sent.
+         */
+        post: operations["transfers.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transfers/{transfer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a transfer with its lines */
+        get: operations["transfers.show"];
+        /** Update a draft transfer; `lines`, when sent, replace the old ones */
+        put: operations["transfers.update"];
+        post?: never;
+        /** Delete a draft transfer */
+        delete: operations["transfers.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1522,10 +1870,48 @@ export interface paths {
         patch: operations["v1.userStatus"];
         trace?: never;
     };
+    "/v1/wastage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List wastage */
+        get: operations["wastage.index"];
+        put?: never;
+        /**
+         * Record wastage
+         * @description The stock leaves the storage area (from `lot_id`, or oldest expiry first) and its cost is kept as `value_paisa`. Refused when stock is short.
+         */
+        post: operations["wastage.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustmentResource */
+        AdjustmentResource: {
+            id: number;
+            number: string | null;
+            status: string;
+            outlet: string;
+            storage_area: string;
+            item_id: number;
+            item: string;
+            unit: string | null;
+            lot: string | null;
+            quantity: string;
+            reason: string;
+            adjusted_on: string;
+            created_by: string | null;
+            decided_by: string | null;
+        };
         /** AttachmentResource */
         AttachmentResource: {
             id: number;
@@ -1566,6 +1952,7 @@ export interface components {
             purchase_order: string | null;
             supplier: string;
             received_on: string;
+            storage_area_id: number | null;
             received_by: string | null;
             notes: string | null;
             invoice_number: string | null;
@@ -1582,6 +1969,22 @@ export interface components {
             delivery: string | null;
             invoice_date: string;
             total_paisa: number;
+        };
+        /** IssueRequestResource */
+        IssueRequestResource: {
+            id: number;
+            number: string | null;
+            status: string;
+            outlet_id: number;
+            outlet: string;
+            storage_area_id: number;
+            storage_area: string;
+            needed_on: string | null;
+            issued_on: string | null;
+            notes: string | null;
+            created_by: string | null;
+            lines?: string[];
+            created_at: string | null;
         };
         /** ItemCategoryResource */
         ItemCategoryResource: {
@@ -1606,6 +2009,20 @@ export interface components {
             recipe_unit: string | null;
             stock_per_purchase: string | null;
             recipe_per_stock: string | null;
+        };
+        /** LotResource */
+        LotResource: {
+            id: number;
+            item_id: number;
+            item: string;
+            item_code: string;
+            unit: string | null;
+            code: string;
+            expiry_on: string | null;
+            unit_cost: string;
+            supplier: string | null;
+            received_on: string;
+            on_hand?: string;
         };
         /** MenuItemResource */
         MenuItemResource: {
@@ -1645,6 +2062,13 @@ export interface components {
             /** @enum {string} */
             status: "submitted" | "approved" | "rejected" | "cancelled";
         };
+        /**
+         * MoveStockRequest
+         * @description Move a transfer, issue request or adjustment to a new status; the permission depends on the status asked for.
+         */
+        MoveStockRequest: {
+            status: string;
+        };
         /** NotificationTemplateResource */
         NotificationTemplateResource: {
             id: number;
@@ -1669,6 +2093,35 @@ export interface components {
             address: string | null;
             phone: string | null;
             active: boolean;
+        };
+        /** ParLevelResource */
+        ParLevelResource: {
+            id: number;
+            outlet_id: number;
+            outlet: string;
+            item_id: number;
+            item: string;
+            unit: string | null;
+            min_quantity: string;
+            par_quantity: string;
+        };
+        /** PrepRunResource */
+        PrepRunResource: {
+            id: number;
+            number: string | null;
+            recipe_id: number;
+            recipe: string;
+            item: string | null;
+            outlet: string;
+            storage_area: string;
+            batches: string;
+            output_quantity: string;
+            lot_id: number | null;
+            lot: string | null;
+            prepared_on: string;
+            expiry_on: string | null;
+            notes: string | null;
+            created_by: string | null;
         };
         /** PriceHistoryResource */
         PriceHistoryResource: {
@@ -1759,6 +2212,26 @@ export interface components {
         SettingResource: {
             [key: string]: unknown;
         };
+        /** StockEntryResource */
+        StockEntryResource: {
+            id: number;
+            type: string;
+            item_id: number;
+            item: string;
+            unit: string | null;
+            lot_id: number | null;
+            lot: string | null;
+            outlet: string;
+            storage_area: string;
+            quantity: string;
+            unit_cost: string;
+            occurred_on: string;
+            source_type: string | null;
+            source_id: number | null;
+            transfer_id: number | null;
+            notes: string | null;
+            created_at: string;
+        };
         /** StorageAreaResource */
         StorageAreaResource: {
             id: number;
@@ -1768,6 +2241,16 @@ export interface components {
             type: string;
             type_label: string;
             active: boolean;
+        };
+        /** StoreAdjustmentRequest */
+        StoreAdjustmentRequest: {
+            storage_area_id: number;
+            item_id: number;
+            lot_id?: number | null;
+            quantity: number;
+            reason: string;
+            /** Format: date */
+            adjusted_on: string;
         };
         /** StoreCatalogEntryRequest */
         StoreCatalogEntryRequest: {
@@ -1784,6 +2267,7 @@ export interface components {
         StoreDeliveryRequest: {
             /** Format: date */
             received_on: string;
+            storage_area_id: number;
             notes?: string | null;
             lines: {
                 po_line_id: number;
@@ -1800,6 +2284,17 @@ export interface components {
                 /** Format: date */
                 invoice_date?: string;
             } | null;
+        };
+        /** StoreIssueRequest */
+        StoreIssueRequest: {
+            storage_area_id: number;
+            /** Format: date */
+            needed_on?: string | null;
+            notes?: string | null;
+            lines: {
+                item_id: number;
+                quantity: number;
+            }[];
         };
         /** StoreItemCategoryRequest */
         StoreItemCategoryRequest: {
@@ -1836,6 +2331,24 @@ export interface components {
             address?: string | null;
             phone?: string | null;
             active?: boolean;
+        };
+        /** StoreParLevelRequest */
+        StoreParLevelRequest: {
+            outlet_id: number;
+            item_id: number;
+            min_quantity: number;
+            par_quantity: number;
+        };
+        /** StorePrepRunRequest */
+        StorePrepRunRequest: {
+            recipe_id: number;
+            storage_area_id: number;
+            batches: number;
+            /** Format: date */
+            prepared_on: string;
+            /** Format: date */
+            expiry_on?: string | null;
+            notes?: string | null;
         };
         /** StorePurchaseOrderRequest */
         StorePurchaseOrderRequest: {
@@ -1920,6 +2433,28 @@ export interface components {
             address?: string | null;
             active?: boolean;
         };
+        /** StoreSupplierReturnRequest */
+        StoreSupplierReturnRequest: {
+            supplier_id: number;
+            storage_area_id: number;
+            item_id: number;
+            lot_id: number;
+            quantity: number;
+            reason: string;
+            /** Format: date */
+            returned_on: string;
+        };
+        /** StoreTransferRequest */
+        StoreTransferRequest: {
+            from_area_id: number;
+            to_area_id: number;
+            notes?: string | null;
+            lines: {
+                item_id: number;
+                quantity: number;
+                lot_id?: number | null;
+            }[];
+        };
         /** StoreUnitConversionRequest */
         StoreUnitConversionRequest: {
             from_unit_id: number;
@@ -1940,6 +2475,18 @@ export interface components {
             roles?: ""[];
             all_outlets?: boolean;
             outlets?: ""[];
+        };
+        /** StoreWastageEntryRequest */
+        StoreWastageEntryRequest: {
+            storage_area_id: number;
+            item_id: number;
+            lot_id?: number | null;
+            quantity: number;
+            /** @enum {string} */
+            reason: "damaged" | "expired" | "guest_return" | "overproduction" | "preparation" | "spoiled";
+            /** Format: date */
+            wasted_on: string;
+            notes?: string | null;
         };
         /** SupplierItemResource */
         SupplierItemResource: {
@@ -1963,6 +2510,41 @@ export interface components {
             address: string | null;
             active: boolean;
         };
+        /** SupplierReturnResource */
+        SupplierReturnResource: {
+            id: number;
+            number: string | null;
+            supplier: string;
+            outlet: string;
+            storage_area: string;
+            item_id: number;
+            item: string;
+            unit: string | null;
+            lot: string;
+            quantity: string;
+            reason: string;
+            value_paisa: number;
+            returned_on: string;
+            created_by: string | null;
+        };
+        /** TransferResource */
+        TransferResource: {
+            id: number;
+            number: string | null;
+            status: string;
+            from_area_id: number;
+            from: string;
+            from_outlet: string;
+            to_area_id: number;
+            to: string;
+            to_outlet: string;
+            sent_on: string | null;
+            received_on: string | null;
+            notes: string | null;
+            created_by: string | null;
+            lines?: string[];
+            created_at: string | null;
+        };
         /** UnitConversionResource */
         UnitConversionResource: {
             id: number;
@@ -1982,6 +2564,17 @@ export interface components {
         UpdateCatalogEntryRequest: {
             label?: string;
             active?: boolean;
+        };
+        /** UpdateIssueRequest */
+        UpdateIssueRequest: {
+            storage_area_id?: number;
+            /** Format: date */
+            needed_on?: string | null;
+            notes?: string | null;
+            lines?: {
+                item_id: number;
+                quantity: number;
+            }[];
         };
         /** UpdateItemCategoryRequest */
         UpdateItemCategoryRequest: {
@@ -2017,6 +2610,11 @@ export interface components {
             address?: string | null;
             phone?: string | null;
             active?: boolean;
+        };
+        /** UpdateParLevelRequest */
+        UpdateParLevelRequest: {
+            min_quantity?: number;
+            par_quantity?: number;
         };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
@@ -2079,6 +2677,7 @@ export interface components {
             /** Format: email */
             email?: string | null;
             price_alert_percent?: number;
+            expiry_alert_days?: number;
         };
         /** UpdateStorageAreaRequest */
         UpdateStorageAreaRequest: {
@@ -2100,6 +2699,17 @@ export interface components {
             email?: string | null;
             address?: string | null;
             active?: boolean;
+        };
+        /** UpdateTransferRequest */
+        UpdateTransferRequest: {
+            from_area_id?: number;
+            to_area_id?: number;
+            notes?: string | null;
+            lines?: {
+                item_id: number;
+                quantity: number;
+                lot_id?: number | null;
+            }[];
         };
         /** UpdateUnitConversionRequest */
         UpdateUnitConversionRequest: {
@@ -2144,6 +2754,22 @@ export interface components {
             suspended_at: string | null;
             /** Format: date-time */
             created_at: string | null;
+        };
+        /** WastageEntryResource */
+        WastageEntryResource: {
+            id: number;
+            outlet: string;
+            storage_area: string;
+            item_id: number;
+            item: string;
+            unit: string | null;
+            lot: string | null;
+            quantity: string;
+            reason: string;
+            value_paisa: number;
+            wasted_on: string;
+            notes: string | null;
+            created_by: string | null;
         };
     };
     responses: {
@@ -2207,6 +2833,129 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "adjustment.move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The adjustment ID */
+                adjustment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveStockRequest"];
+            };
+        };
+        responses: {
+            /** @description `AdjustmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdjustmentResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "adjustments.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `AdjustmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdjustmentResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "adjustments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreAdjustmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `AdjustmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdjustmentResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "attachment.index": {
         parameters: {
             query?: never;
@@ -2780,6 +3529,244 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "issueRequest.move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The issue request ID */
+                issueRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveStockRequest"];
+            };
+        };
+        responses: {
+            /** @description `IssueRequestResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IssueRequestResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "issue-requests.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `IssueRequestResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IssueRequestResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "issue-requests.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreIssueRequest"];
+            };
+        };
+        responses: {
+            /** @description `IssueRequestResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IssueRequestResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "issue-requests.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The issue request ID */
+                issueRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `IssueRequestResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IssueRequestResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "issue-requests.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The issue request ID */
+                issueRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateIssueRequest"];
+            };
+        };
+        responses: {
+            /** @description `IssueRequestResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IssueRequestResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be edited.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "issue-requests.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The issue request ID */
+                issueRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be deleted. Cancel it instead.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "items.index": {
         parameters: {
             query?: never;
@@ -3282,6 +4269,55 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "lot.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `LotResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LotResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "v1.me": {
@@ -4020,6 +5056,141 @@ export interface operations {
             };
         };
     };
+    "par-levels.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ParLevelResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ParLevelResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "par-levels.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreParLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description `ParLevelResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ParLevelResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "par-levels.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The par level ID */
+                parLevel: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateParLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description `ParLevelResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ParLevelResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "par-levels.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The par level ID */
+                parLevel: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.permission": {
         parameters: {
             query?: never;
@@ -4042,6 +5213,112 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "prep-runs.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PrepRunResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrepRunResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "prep-runs.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorePrepRunRequest"];
+            };
+        };
+        responses: {
+            /** @description `PrepRunResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrepRunResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "prep-runs.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The prep run ID */
+                prepRun: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PrepRunResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrepRunResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "priceHistory.index": {
@@ -5322,6 +6599,168 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "stockAlert.expiring": {
+        parameters: {
+            query?: {
+                days?: number;
+                outlet_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            lot_id: string;
+                            lot: string;
+                            item_id: string;
+                            item: string;
+                            unit: string;
+                            outlet: string;
+                            storage_area: string;
+                            expiry_on: string;
+                            days_left: number;
+                            expired: boolean;
+                            quantity: string;
+                            value_paisa: number;
+                        }[];
+                        days: number;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "stockAlert.reorder": {
+        parameters: {
+            query?: {
+                outlet_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            outlet_id: string;
+                            outlet: string;
+                            item_id: string;
+                            item: string;
+                            stock_unit: string;
+                            purchase_unit: string;
+                            on_hand: string;
+                            min_quantity: string;
+                            par_quantity: string;
+                            on_order: string;
+                            suggested_quantity: string;
+                            suggested_purchase_quantity: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "stockBalance.index": {
+        parameters: {
+            query?: {
+                outlet_id?: number;
+                storage_area_id?: number;
+                item_id?: number;
+                search?: string | null;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "stockEntry.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `StockEntryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StockEntryResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
     "storage-areas.index": {
         parameters: {
             query?: never;
@@ -5932,6 +7371,322 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "supplier-returns.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `SupplierReturnResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupplierReturnResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "supplier-returns.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreSupplierReturnRequest"];
+            };
+        };
+        responses: {
+            /** @description `SupplierReturnResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupplierReturnResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "transfer.move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The transfer ID */
+                transfer: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveStockRequest"];
+            };
+        };
+        responses: {
+            /** @description `TransferResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TransferResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "transfers.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `TransferResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TransferResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "transfers.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreTransferRequest"];
+            };
+        };
+        responses: {
+            /** @description `TransferResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TransferResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "transfers.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The transfer ID */
+                transfer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TransferResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TransferResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "transfers.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The transfer ID */
+                transfer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateTransferRequest"];
+            };
+        };
+        responses: {
+            /** @description `TransferResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TransferResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be edited.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "transfers.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The transfer ID */
+                transfer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Only a draft can be deleted. Cancel it instead.
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "units.index": {
@@ -6573,6 +8328,84 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "wastage.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `WastageEntryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WastageEntryResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "wastage.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreWastageEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description `WastageEntryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WastageEntryResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
         };
     };

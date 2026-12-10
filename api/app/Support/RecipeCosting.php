@@ -49,6 +49,13 @@ final class RecipeCosting
         }
 
         $units = $item->units;
+        $average = $units === null ? null : Stock::averageCost($item->id);
+
+        // What is on hand is costed at its average cost; an item with no stock falls back to its cheapest supplier price.
+        if ($average !== null) {
+            return $this->items[$item->id] = ['cost' => $average->dividedBy((string) $units->recipe_per_stock, $this->scale(), RoundingMode::HalfUp), 'missing' => []];
+        }
+
         $prices = $item->supplierItems()->whereNotNull('last_price_paisa')->whereRelation('supplier', 'active', true)->pluck('last_price_paisa');
 
         if ($units === null || $prices->isEmpty()) {

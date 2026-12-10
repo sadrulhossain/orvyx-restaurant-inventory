@@ -26,6 +26,7 @@ class StoreDeliveryRequest extends FormRequest
 
         return [
             'received_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Purchasing::today()],
+            'storage_area_id' => ['required', 'integer', Rule::exists('storage_areas', 'id')->where('active', true)->where('outlet_id', $order->outlet_id)],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'lines' => ['required', 'array', 'min:1', 'max:200'],
             'lines.*.po_line_id' => ['required', 'integer', 'distinct', Rule::exists('po_lines', 'id')->where('purchase_order_id', $order->id)],

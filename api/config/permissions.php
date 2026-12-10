@@ -139,6 +139,53 @@ return [
         'price_history' => [
             'view' => 'View price history',
         ],
+        'lots' => [
+            'view' => 'View lots',
+        ],
+        'stock_entries' => [
+            'view' => 'View the stock ledger and stock on hand',
+        ],
+        'stock_alerts' => [
+            'view' => 'View low stock, expiry and reorder suggestions',
+        ],
+        'par_levels' => [
+            'view' => 'View par levels',
+            'create' => 'Create par levels',
+            'update' => 'Edit par levels',
+            'delete' => 'Delete par levels',
+        ],
+        'transfers' => [
+            'view' => 'View transfers',
+            'create' => 'Create transfers',
+            'update' => 'Edit, send and cancel transfers',
+            'delete' => 'Delete transfers',
+            'receive' => 'Receive transfers',
+        ],
+        'issue_requests' => [
+            'view' => 'View issue requests',
+            'create' => 'Create issue requests',
+            'update' => 'Edit, submit and cancel issue requests',
+            'delete' => 'Delete issue requests',
+            'approve' => 'Approve or reject issue requests',
+            'issue' => 'Issue approved requests to the kitchen',
+        ],
+        'prep_runs' => [
+            'view' => 'View prep production',
+            'create' => 'Record prep production',
+        ],
+        'wastage_entries' => [
+            'view' => 'View wastage',
+            'create' => 'Record wastage',
+        ],
+        'adjustments' => [
+            'view' => 'View stock adjustments',
+            'create' => 'Propose stock adjustments',
+            'approve' => 'Approve or reject stock adjustments',
+        ],
+        'supplier_returns' => [
+            'view' => 'View returns to suppliers',
+            'create' => 'Return stock to a supplier',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -150,6 +197,7 @@ return [
     'grants' => [
         // Administrator
         'admin' => [
+            'lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'par_levels.create', 'par_levels.update', 'par_levels.delete', 'transfers.view', 'transfers.create', 'transfers.update', 'transfers.delete', 'transfers.receive', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.delete', 'issue_requests.approve', 'issue_requests.issue', 'prep_runs.view', 'prep_runs.create', 'wastage_entries.view', 'wastage_entries.create', 'adjustments.view', 'adjustments.create', 'adjustments.approve', 'supplier_returns.view', 'supplier_returns.create',
             'dashboard.view',
             'users.view', 'users.create', 'users.update', 'users.delete',
             'roles.view', 'roles.create', 'roles.update', 'roles.delete',
@@ -159,14 +207,14 @@ return [
             'recipes.view', 'recipes.create', 'recipes.update', 'recipes.delete', 'recipe_lines.view', 'recipe_lines.create', 'recipe_lines.update', 'recipe_lines.delete', 'menu_items.view', 'menu_items.create', 'menu_items.update', 'menu_items.delete',
             'units.view', 'units.create', 'units.update', 'units.delete', 'unit_conversions.view', 'unit_conversions.create', 'unit_conversions.update', 'unit_conversions.delete', 'item_categories.view', 'item_categories.create', 'item_categories.update', 'item_categories.delete', 'items.view', 'items.create', 'items.update', 'items.delete', 'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_items.view', 'supplier_items.create', 'supplier_items.update', 'supplier_items.delete', 'outlets.view', 'outlets.create', 'outlets.update', 'outlets.delete', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'storage_areas.delete', 'catalog_entries.view', 'catalog_entries.create', 'catalog_entries.update',
         ],
-        'owner' => ['dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.approve', 'purchase_orders.view', 'purchase_orders.approve', 'deliveries.view', 'invoices.view', 'price_history.view'],
-        'purchase_officer' => ['dashboard.view', 'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_items.view', 'supplier_items.create', 'supplier_items.update', 'supplier_items.delete', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.delete', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.delete', 'deliveries.view', 'invoices.view', 'price_history.view'],
-        'store_manager' => ['dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'item_categories.create', 'item_categories.update', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'purchase_orders.view', 'deliveries.view', 'deliveries.create', 'price_history.view'],
-        'storekeeper' => ['dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'outlets.view', 'storage_areas.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'purchase_orders.view', 'deliveries.view', 'deliveries.create'],
-        'head_chef' => ['dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipes.create', 'recipes.update', 'recipes.delete', 'recipe_lines.view', 'recipe_lines.create', 'recipe_lines.update', 'recipe_lines.delete', 'menu_items.view', 'menu_items.create', 'menu_items.update', 'menu_items.delete'],
-        'kitchen_staff' => ['dashboard.view', 'items.view', 'units.view', 'storage_areas.view'],
-        'accounts_officer' => ['dashboard.view', 'items.view', 'suppliers.view', 'supplier_items.view', 'menu_items.view', 'purchase_orders.view', 'deliveries.view', 'invoices.view', 'price_history.view'],
-        'outlet_manager' => ['dashboard.view', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'storage_areas.delete', 'outlets.view', 'outlets.update', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'purchase_orders.view'],
+        'owner' => ['lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'transfers.view', 'issue_requests.view', 'prep_runs.view', 'wastage_entries.view', 'adjustments.view', 'adjustments.approve', 'supplier_returns.view', 'dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.approve', 'purchase_orders.view', 'purchase_orders.approve', 'deliveries.view', 'invoices.view', 'price_history.view'],
+        'purchase_officer' => ['lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'par_levels.create', 'par_levels.update', 'par_levels.delete', 'supplier_returns.view', 'dashboard.view', 'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_items.view', 'supplier_items.create', 'supplier_items.update', 'supplier_items.delete', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.delete', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.delete', 'deliveries.view', 'invoices.view', 'price_history.view'],
+        'store_manager' => ['lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'par_levels.create', 'par_levels.update', 'par_levels.delete', 'transfers.view', 'transfers.create', 'transfers.update', 'transfers.delete', 'transfers.receive', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.delete', 'issue_requests.approve', 'issue_requests.issue', 'prep_runs.view', 'wastage_entries.view', 'wastage_entries.create', 'adjustments.view', 'adjustments.create', 'adjustments.approve', 'supplier_returns.view', 'supplier_returns.create', 'dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'item_categories.create', 'item_categories.update', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'outlets.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'purchase_orders.view', 'deliveries.view', 'deliveries.create', 'price_history.view'],
+        'storekeeper' => ['lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'transfers.view', 'transfers.create', 'transfers.update', 'transfers.receive', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.issue', 'wastage_entries.view', 'wastage_entries.create', 'adjustments.view', 'adjustments.create', 'supplier_returns.view', 'supplier_returns.create', 'prep_runs.view', 'dashboard.view', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'outlets.view', 'storage_areas.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'purchase_orders.view', 'deliveries.view', 'deliveries.create'],
+        'head_chef' => ['lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'prep_runs.view', 'prep_runs.create', 'wastage_entries.view', 'wastage_entries.create', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'dashboard.view', 'items.view', 'items.create', 'items.update', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'outlets.view', 'storage_areas.view', 'recipes.view', 'recipes.create', 'recipes.update', 'recipes.delete', 'recipe_lines.view', 'recipe_lines.create', 'recipe_lines.update', 'recipe_lines.delete', 'menu_items.view', 'menu_items.create', 'menu_items.update', 'menu_items.delete'],
+        'kitchen_staff' => ['issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'prep_runs.view', 'prep_runs.create', 'wastage_entries.view', 'wastage_entries.create', 'dashboard.view', 'items.view', 'units.view', 'storage_areas.view'],
+        'accounts_officer' => ['lots.view', 'stock_entries.view', 'wastage_entries.view', 'supplier_returns.view', 'dashboard.view', 'items.view', 'suppliers.view', 'supplier_items.view', 'menu_items.view', 'purchase_orders.view', 'deliveries.view', 'invoices.view', 'price_history.view'],
+        'outlet_manager' => ['lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'par_levels.create', 'par_levels.update', 'par_levels.delete', 'transfers.view', 'transfers.create', 'transfers.update', 'transfers.receive', 'issue_requests.view', 'issue_requests.approve', 'wastage_entries.view', 'adjustments.view', 'adjustments.approve', 'prep_runs.view', 'dashboard.view', 'storage_areas.view', 'storage_areas.create', 'storage_areas.update', 'storage_areas.delete', 'outlets.view', 'outlets.update', 'items.view', 'item_categories.view', 'units.view', 'unit_conversions.view', 'catalog_entries.view', 'suppliers.view', 'supplier_items.view', 'recipes.view', 'recipe_lines.view', 'menu_items.view', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'purchase_orders.view'],
         'viewer' => ['dashboard.view'],
     ],
 
