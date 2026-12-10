@@ -20,6 +20,7 @@ class DeliveryResource extends JsonResource
             'purchase_order' => $this->purchaseOrder?->number,
             'supplier' => $this->purchaseOrder?->supplier?->name,
             'received_on' => $this->received_on,
+            'storage_area_id' => $this->storage_area_id,
             'received_by' => $this->receiver?->name,
             'notes' => $this->notes,
             'invoice_number' => $this->invoice?->number,

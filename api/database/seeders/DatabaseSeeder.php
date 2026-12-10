@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             MasterDataModuleSeeder::class,
             RecipesModuleSeeder::class,
             PurchasingModuleSeeder::class,
+            StockModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,
             OauthClientSeeder::class,

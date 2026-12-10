@@ -4,6 +4,7 @@ use App\Models\Item;
 use App\Models\Outlet;
 use App\Models\PriceHistory;
 use App\Models\PurchaseOrder;
+use App\Models\StorageArea;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Models\Unit;
@@ -42,6 +43,11 @@ function theSupplier(): Supplier
 function theOutlet(): Outlet
 {
     return Outlet::query()->first() ?? Outlet::create(['code' => 'MAIN', 'name' => 'Main']);
+}
+
+function theArea(): StorageArea
+{
+    return StorageArea::query()->first() ?? StorageArea::create(['outlet_id' => theOutlet()->id, 'name' => 'Dry store', 'type' => 'dry_store']);
 }
 
 /** An approved order for 10 bags at Tk 100. */
@@ -114,7 +120,7 @@ it('receives in parts, then in full, and keeps the order status in step', functi
     $line = $order->lines()->first()->id;
 
     $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", [
-        'received_on' => '2026-12-09',
+        'received_on' => '2026-12-09', 'storage_area_id' => theArea()->id,
         'lines' => [['po_line_id' => $line, 'quantity_accepted' => '6', 'quantity_rejected' => '1', 'reject_reason' => 'Torn bags', 'lot_code' => 'L1', 'expiry_on' => '2027-06-01']],
         'invoice' => ['number' => 'INV-1', 'invoice_date' => '2026-12-09'],
     ])->assertCreated()->assertJsonPath('data.invoice_total_paisa', 60000)->assertJsonPath('data.lines.0.lot_code', 'L1');
@@ -122,9 +128,9 @@ it('receives in parts, then in full, and keeps the order status in step', functi
     $this->getJson("/api/v1/purchase-orders/{$order->id}")->assertJsonPath('data.status', 'partly_received')->assertJsonPath('data.lines.0.received', '6');
 
     // Only 4 is left; the rejected bag does not count as received.
-    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '5']]])
+    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'storage_area_id' => theArea()->id, 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '5']]])
         ->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['lines.0.quantity_accepted']]]);
-    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '4']]])->assertCreated();
+    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'storage_area_id' => theArea()->id, 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '4']]])->assertCreated();
 
     $this->getJson("/api/v1/purchase-orders/{$order->id}")->assertJsonPath('data.status', 'received');
     $this->getJson('/api/v1/invoices')->assertJsonPath('data.0.number', 'INV-1');
@@ -137,11 +143,11 @@ it('refuses a delivery for an order that is not approved, or a rejection without
     $order = approvedOrder($item);
     $line = $order->lines()->first()->id;
 
-    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'lines' => [['po_line_id' => $line, 'quantity_rejected' => '1']]])
+    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'storage_area_id' => theArea()->id, 'lines' => [['po_line_id' => $line, 'quantity_rejected' => '1']]])
         ->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['lines.0.reject_reason']]]);
 
     $order->update(['status' => 'draft']);
-    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '1']]])
+    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'storage_area_id' => theArea()->id, 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '1']]])
         ->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['purchase_order']]]);
     expect($order->deliveries()->count())->toBe(0);
 });
@@ -153,7 +159,7 @@ it('records the price paid, updates the supplier price and alerts on a big chang
     $line = $order->lines()->first()->id;
 
     $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", [
-        'received_on' => '2026-12-09', 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '2', 'unit_price_paisa' => 12500]],
+        'received_on' => '2026-12-09', 'storage_area_id' => theArea()->id, 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '2', 'unit_price_paisa' => 12500]],
     ])->assertCreated();
 
     expect(SupplierItem::query()->where('item_id', $item->id)->value('last_price_paisa'))->toBe(12500)
@@ -163,7 +169,7 @@ it('records the price paid, updates the supplier price and alerts on a big chang
     expect($user->notifications()->where('data', 'like', '%Price change%')->count())->toBe(1);
 
     // A small change is recorded without an alert.
-    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '1', 'unit_price_paisa' => 12600]]])->assertCreated();
+    $this->postJson("/api/v1/purchase-orders/{$order->id}/deliveries", ['received_on' => '2026-12-09', 'storage_area_id' => theArea()->id, 'lines' => [['po_line_id' => $line, 'quantity_accepted' => '1', 'unit_price_paisa' => 12600]]])->assertCreated();
     expect(PriceHistory::query()->count())->toBe(2)->and($user->notifications()->count())->toBe(1);
 });
 

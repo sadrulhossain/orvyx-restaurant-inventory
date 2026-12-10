@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdjustmentController;
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\CatalogEntryController;
@@ -7,12 +8,14 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\IssueRequestController;
 use App\Http\Controllers\Api\V1\ItemCategoryController;
 use App\Http\Controllers\Api\V1\ItemCategoryCsvController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\ItemCsvController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
+use App\Http\Controllers\Api\V1\LotController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeMenusController;
 use App\Http\Controllers\Api\V1\MeNotificationController;
@@ -21,7 +24,9 @@ use App\Http\Controllers\Api\V1\MenuItemController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\OutletController;
+use App\Http\Controllers\Api\V1\ParLevelController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PrepRunController;
 use App\Http\Controllers\Api\V1\PriceHistoryController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
@@ -31,17 +36,23 @@ use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\StockAlertController;
+use App\Http\Controllers\Api\V1\StockBalanceController;
+use App\Http\Controllers\Api\V1\StockEntryController;
 use App\Http\Controllers\Api\V1\StorageAreaController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierCsvController;
 use App\Http\Controllers\Api\V1\SupplierItemController;
 use App\Http\Controllers\Api\V1\SupplierItemCsvController;
+use App\Http\Controllers\Api\V1\SupplierReturnController;
+use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\UserStatusController;
+use App\Http\Controllers\Api\V1\WastageEntryController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -128,6 +139,33 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('deliveries', DeliveryController::class)->only(['index', 'show']);
         Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show']);
         Route::get('price-history', [PriceHistoryController::class, 'index']);
+
+        // Store and stock: the ledger and what is derived from it are read-only; documents move along their flow through `move`
+        Route::get('stock', [StockBalanceController::class, 'index'])->middleware('can:stock_entries.view');
+        Route::get('stock/expiring', [StockAlertController::class, 'expiring'])->middleware('can:stock_alerts.view');
+        Route::get('stock/reorder', [StockAlertController::class, 'reorder'])->middleware('can:stock_alerts.view');
+        Route::get('stock-entries', [StockEntryController::class, 'index'])->middleware('can:stock_entries.view');
+        Route::get('lots', [LotController::class, 'index'])->middleware('can:lots.view');
+        Route::post('transfers/{transfer}/move', [TransferController::class, 'move']);
+        Route::apiResource('transfers', TransferController::class)->only(['index', 'show'])->middleware('can:transfers.view');
+        Route::apiResource('transfers', TransferController::class)->only(['store', 'update']);
+        Route::apiResource('transfers', TransferController::class)->only(['destroy'])->middleware('can:transfers.delete');
+        Route::post('issue-requests/{issue_request}/move', [IssueRequestController::class, 'move']);
+        Route::apiResource('issue-requests', IssueRequestController::class)->parameters(['issue-requests' => 'issue_request'])->only(['index', 'show'])->middleware('can:issue_requests.view');
+        Route::apiResource('issue-requests', IssueRequestController::class)->parameters(['issue-requests' => 'issue_request'])->only(['store', 'update']);
+        Route::apiResource('issue-requests', IssueRequestController::class)->parameters(['issue-requests' => 'issue_request'])->only(['destroy'])->middleware('can:issue_requests.delete');
+        Route::apiResource('prep-runs', PrepRunController::class)->parameters(['prep-runs' => 'prep_run'])->only(['index', 'show'])->middleware('can:prep_runs.view');
+        Route::apiResource('prep-runs', PrepRunController::class)->parameters(['prep-runs' => 'prep_run'])->only(['store']);
+        Route::apiResource('wastage', WastageEntryController::class)->parameters(['wastage' => 'wastage_entry'])->only(['index'])->middleware('can:wastage_entries.view');
+        Route::apiResource('wastage', WastageEntryController::class)->parameters(['wastage' => 'wastage_entry'])->only(['store']);
+        Route::post('adjustments/{adjustment}/move', [AdjustmentController::class, 'move']);
+        Route::apiResource('adjustments', AdjustmentController::class)->only(['index'])->middleware('can:adjustments.view');
+        Route::apiResource('adjustments', AdjustmentController::class)->only(['store']);
+        Route::apiResource('supplier-returns', SupplierReturnController::class)->parameters(['supplier-returns' => 'supplier_return'])->only(['index'])->middleware('can:supplier_returns.view');
+        Route::apiResource('supplier-returns', SupplierReturnController::class)->parameters(['supplier-returns' => 'supplier_return'])->only(['store']);
+        Route::apiResource('par-levels', ParLevelController::class)->parameters(['par-levels' => 'par_level'])->only(['index'])->middleware('can:par_levels.view');
+        Route::apiResource('par-levels', ParLevelController::class)->parameters(['par-levels' => 'par_level'])->only(['store', 'update']);
+        Route::apiResource('par-levels', ParLevelController::class)->parameters(['par-levels' => 'par_level'])->only(['destroy'])->middleware('can:par_levels.delete');
 
         // <make:module routes> new modules register their routes above this line
     });

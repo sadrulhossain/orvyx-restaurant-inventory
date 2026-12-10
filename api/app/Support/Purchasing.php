@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\Delivery;
+use App\Models\DeliveryLine;
 use App\Models\Invoice;
+use App\Models\PoLine;
 use App\Models\PriceHistory;
 use App\Models\PurchaseOrder;
 use App\Models\SupplierItem;
@@ -61,11 +63,12 @@ final class Purchasing
             $delivery = new Delivery(['received_on' => $data['received_on'], 'notes' => $data['notes'] ?? null]);
             $delivery->purchase_order_id = $order->id;
             $delivery->received_by = $user->id;
+            $delivery->storage_area_id = $data['storage_area_id'];
             $delivery->save();
             self::number($delivery, 'GRN');
 
             $total = BigDecimal::zero();
-            $order->load('lines');
+            $order->load('lines.item.units');
 
             foreach ($data['lines'] as $row) {
                 $po = $order->lines->firstWhere('id', $row['po_line_id']);
@@ -76,6 +79,7 @@ final class Purchasing
                 if (BigDecimal::of($accepted)->isGreaterThan(0)) {
                     $total = $total->plus(BigDecimal::of($accepted)->multipliedBy($price));
                     self::recordPrice($order, $po->item_id, $price, $line->id, $data['received_on']);
+                    self::stockIn($delivery, $po, $line, (int) $data['storage_area_id'], $user);
                 }
             }
 
@@ -93,6 +97,19 @@ final class Purchasing
 
             return $delivery->load(['lines', 'invoice']);
         });
+    }
+
+    /** Accepted goods enter the ledger as a lot: quantity in the stock unit, cost per stock unit. */
+    private static function stockIn(Delivery $delivery, PoLine $po, DeliveryLine $line, int $areaId, User $user): void
+    {
+        $factor = (string) $po->item->units->stock_per_purchase;
+        $quantity = BigDecimal::of((string) $line->quantity_accepted)->multipliedBy($factor)->toScale(4, RoundingMode::HalfUp);
+        $cost = BigDecimal::of($line->unit_price_paisa)->dividedBy($factor, (int) config('inventory.costing.scale'), RoundingMode::HalfUp);
+
+        Stock::receive(
+            'receipt', $po->item_id, $areaId, (string) $quantity, (string) $cost, (string) $delivery->received_on, $user,
+            $line->lot_code ?: sprintf('%s-%d', $delivery->number, $po->id), $line->expiry_on, $line, $delivery->purchaseOrder->supplier_id, $line->id,
+        );
     }
 
     /**

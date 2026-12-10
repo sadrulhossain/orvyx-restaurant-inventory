@@ -27,6 +27,8 @@ return [
         'email' => ['type' => 'email', 'default' => null, 'public' => true, 'rules' => ['nullable', 'email', 'max:255']],
         // A delivery price that differs from the last price by more than this percent notifies purchasing.
         'price_alert_percent' => ['type' => 'integer', 'default' => 10, 'public' => false, 'rules' => ['required', 'integer', 'between:1,1000']],
+        // Lots expiring within this many days (or already expired) are listed as expiry alerts.
+        'expiry_alert_days' => ['type' => 'integer', 'default' => 7, 'public' => false, 'rules' => ['required', 'integer', 'between:0,365']],
     ],
 
 ];
