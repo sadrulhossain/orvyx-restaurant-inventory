@@ -11,6 +11,7 @@ use App\Support\StationPins;
 use App\Support\Stock;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\MasterDataModuleSeeder;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(fn () => $this->seed(MasterDataModuleSeeder::class));
 
@@ -18,13 +19,13 @@ it('requires authentication and the permission', function (string $path) {
     $this->getJson("/api/v1/{$path}")->assertUnauthorized();
     actingAsRole('nobody');
     $this->getJson("/api/v1/{$path}")->assertForbidden();
-})->with(['reports/movement', 'reports/valuation', 'reports/wastage', 'station/staff']);
+})->with(['reports/movement', 'reports/valuation', 'reports/wastage', 'station/staff', 'station-pins']);
 
 it('sets a PIN, names the typist on entries and never signs anyone in', function () {
     $staff = User::factory()->create(['name' => 'Rina']);
-    actingAsRole('admin2', ['station_pins.manage']);
-    $this->putJson("/api/v1/users/{$staff->id}/pin", ['pin' => '12'])->assertUnprocessable();
-    $this->putJson("/api/v1/users/{$staff->id}/pin", ['pin' => '4821'])->assertNoContent();
+    actingAsRole('admin2', ['station_pins.view', 'station_pins.create', 'station_pins.update', 'station_pins.delete']);
+    $this->postJson('/api/v1/station-pins', ['user_id' => $staff->id, 'pin' => '12'])->assertUnprocessable();
+    $this->postJson('/api/v1/station-pins', ['user_id' => $staff->id, 'pin' => '4821'])->assertCreated()->assertJsonPath('data.user', 'Rina')->assertJsonMissingPath('data.pin_hash');
     expect(StationPin::query()->first()->pin_hash)->not->toBe('4821');
     $change = AuditLog::query()->where('auditable_type', 'StationPin')->latest('id')->first();
     expect(json_encode($change->new_values))->not->toContain('$2y');
@@ -96,4 +97,28 @@ it('installs the demo data once and never in production', function () {
     expect(Outlet::query()->where('code', 'DEMO')->count())->toBe(1)
         ->and(StockEntry::query()->count())->toBe(2)
         ->and(StationPin::query()->count())->toBe(1);
+});
+
+it('lists, changes, unlocks and removes staff PINs without showing them', function () {
+    $staff = User::factory()->create(['name' => 'Rina']);
+    $other = User::factory()->create(['suspended_at' => now()]);
+    actingAsRole('admin3', ['station_pins.view', 'station_pins.create', 'station_pins.update', 'station_pins.delete']);
+    $this->getJson('/api/v1/station-pins')->assertOk()->assertJsonCount(0, 'data');
+    $this->postJson('/api/v1/station-pins', ['user_id' => $other->id, 'pin' => '4821'])->assertUnprocessable();
+    $id = $this->postJson('/api/v1/station-pins', ['user_id' => $staff->id, 'pin' => '4821'])->assertCreated()->json('data.id');
+    $this->postJson('/api/v1/station-pins', ['user_id' => $staff->id, 'pin' => '1111'])->assertUnprocessable();
+
+    foreach (range(1, 5) as $_) {
+        try {
+            StationPins::identify($staff, '0000');
+        } catch (ValidationException) {
+        }
+    }
+
+    $this->getJson('/api/v1/station-pins?search=rina')->assertOk()->assertJsonPath('data.0.locked', true)->assertJsonMissingPath('data.0.pin_hash');
+    $this->patchJson("/api/v1/station-pins/{$id}", ['pin' => '99'])->assertUnprocessable();
+    $this->patchJson("/api/v1/station-pins/{$id}", ['pin' => '990011'])->assertOk()->assertJsonPath('data.locked', false);
+    StationPins::identify($staff, '990011');
+    $this->deleteJson("/api/v1/station-pins/{$id}")->assertNoContent();
+    expect(StationPin::query()->count())->toBe(0);
 });

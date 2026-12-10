@@ -213,7 +213,10 @@ return [
         'wastage_reports' => ['view' => 'View the wastage report'],
         'station_pins' => [
             'identify' => 'Identify who is typing at a shared station (station users)',
-            'manage' => 'Set and remove staff PINs',
+            'view' => 'View which staff have a PIN',
+            'create' => 'Give staff a PIN',
+            'update' => 'Change or unlock a staff PIN',
+            'delete' => 'Remove a staff PIN',
         ],
         // <make:module permissions> new modules are added above this line
     ],
@@ -225,7 +228,7 @@ return [
     */
     'grants' => [
         // Administrator
-        'admin' => ['movement_reports.view', 'valuation_reports.view', 'wastage_reports.view', 'station_pins.identify', 'station_pins.manage', 'stocktakes.view', 'stocktakes.create', 'stocktakes.update', 'stocktakes.approve', 'sales_imports.view', 'sales_imports.create', 'sales_imports.delete', 'variance_reports.view',
+        'admin' => ['movement_reports.view', 'valuation_reports.view', 'wastage_reports.view', 'station_pins.identify', 'station_pins.view', 'station_pins.create', 'station_pins.update', 'station_pins.delete', 'stocktakes.view', 'stocktakes.create', 'stocktakes.update', 'stocktakes.approve', 'sales_imports.view', 'sales_imports.create', 'sales_imports.delete', 'variance_reports.view',
             'payments.view', 'payments.create', 'payments.reverse', 'payment_reports.view',
             'lots.view', 'stock_entries.view', 'stock_alerts.view', 'par_levels.view', 'par_levels.create', 'par_levels.update', 'par_levels.delete', 'transfers.view', 'transfers.create', 'transfers.update', 'transfers.delete', 'transfers.receive', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.delete', 'issue_requests.approve', 'issue_requests.issue', 'prep_runs.view', 'prep_runs.create', 'wastage_entries.view', 'wastage_entries.create', 'adjustments.view', 'adjustments.create', 'adjustments.approve', 'supplier_returns.view', 'supplier_returns.create',
             'dashboard.view',

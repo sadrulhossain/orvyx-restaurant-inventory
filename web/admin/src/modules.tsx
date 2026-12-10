@@ -541,6 +541,25 @@ export const modules: CrudConfig[] = [
       ],
       fields: [],
     },
+    {
+      key: 'station_pins',
+      path: '/station-pins',
+      title: 'Staff PINs',
+      noun: 'PIN',
+      endpoint: '/v1/station-pins',
+      search: true,
+      rowLabel: (r) => text(r.user),
+      columns: [
+        { key: 'user', header: 'Staff' },
+        { key: 'email', header: 'Email' },
+        { key: 'locked', header: 'Locked', render: (r) => yesNo(r.locked) },
+        { key: 'last_used_at', header: 'Last used', sortable: true, render: (r) => (r.last_used_at ? new Date(text(r.last_used_at)).toLocaleString('en-GB') : 'Never') },
+      ],
+      fields: [
+        pick('user_id', 'Staff member', '/v1/users', (u) => `${text(u.name)} (${text(u.email)})`, { when: onCreate }),
+        { name: 'pin', label: 'PIN', type: 'password', required: true, hint: '4 to 6 digits. Changing a PIN also unlocks it. It is never shown again.' },
+      ],
+    },
   ...storeModules(),
   {
     key: 'requisitions',

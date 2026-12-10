@@ -12,5 +12,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS5 | Payments register | 2.5 | `feature/phase-rs5-payments-register` |
 | [x] | RS6 | Stocktake, sales import, usage variance | 4 | `feature/phase-rs6-stocktake-sales-variance` |
 | [x] | RS7 | Reports, alerts, station PINs, hardening, demo data, docs | 3.5 | `feature/phase-rs7-reports-pins-hardening` |
+| [x] | RS8 | Admin screen for staff PINs | 0.5 | `feature/phase-rs8-staff-pin-screen` |
 
 Before RS2: collect one restaurant's recipe cards, stock sheet and delivery challan.
