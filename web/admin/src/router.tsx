@@ -8,6 +8,7 @@ import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
 import { RecipeLinesPage } from './pages/RecipeLines'
+import { StocktakeLinesPage } from './pages/StocktakeLines'
 import { NotFound } from './pages/errors'
 import { ProfilePage } from './pages/Profile'
 import { SettingsPage } from './pages/Settings'
@@ -45,6 +46,14 @@ export const router = createBrowserRouter([
           ),
         }
       }),
+      {
+        path: 'stocktakes/:id/lines',
+        element: (
+          <RequirePermission permission="stocktakes.view">
+            <StocktakeLinesPage />
+          </RequirePermission>
+        ),
+      },
       {
         path: 'recipes/:id/lines',
         element: (

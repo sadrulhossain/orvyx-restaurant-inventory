@@ -36,11 +36,14 @@ use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RecipeLineController;
 use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\SalesImportController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
 use App\Http\Controllers\Api\V1\StockAlertController;
 use App\Http\Controllers\Api\V1\StockBalanceController;
 use App\Http\Controllers\Api\V1\StockEntryController;
+use App\Http\Controllers\Api\V1\StocktakeController;
+use App\Http\Controllers\Api\V1\StocktakeLineController;
 use App\Http\Controllers\Api\V1\StorageAreaController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierCsvController;
@@ -51,6 +54,7 @@ use App\Http\Controllers\Api\V1\SupplierStatementController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
+use App\Http\Controllers\Api\V1\UsageVarianceController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
 use App\Http\Controllers\Api\V1\UserSessionController;
@@ -176,6 +180,18 @@ Route::prefix('v1')->group(function (): void {
         Route::post('payments/{payment}/allocations', [PaymentController::class, 'allocate']);
         Route::post('payments/{payment}/reverse', [PaymentController::class, 'reverse']);
         Route::apiResource('payments', PaymentController::class)->only(['index', 'show', 'store']);
+
+        // Stocktake, sales import and usage variance
+        Route::get('usage-variance', UsageVarianceController::class)->middleware('can:variance_reports.view');
+        Route::post('stocktakes/{stocktake}/move', [StocktakeController::class, 'move']);
+        Route::get('stocktakes/{stocktake}/lines', [StocktakeLineController::class, 'index'])->middleware('can:stocktakes.view');
+        Route::post('stocktakes/{stocktake}/lines', [StocktakeLineController::class, 'store']);
+        Route::patch('stocktakes/{stocktake}/lines/{line}', [StocktakeLineController::class, 'update']);
+        Route::apiResource('stocktakes', StocktakeController::class)->only(['index', 'show'])->middleware('can:stocktakes.view');
+        Route::apiResource('stocktakes', StocktakeController::class)->only(['store']);
+        Route::apiResource('sales-imports', SalesImportController::class)->parameters(['sales-imports' => 'sales_import'])->only(['index', 'show'])->middleware('can:sales_imports.view');
+        Route::apiResource('sales-imports', SalesImportController::class)->parameters(['sales-imports' => 'sales_import'])->only(['store'])->middleware('can:sales_imports.create');
+        Route::apiResource('sales-imports', SalesImportController::class)->parameters(['sales-imports' => 'sales_import'])->only(['destroy'])->middleware('can:sales_imports.delete');
 
         // <make:module routes> new modules register their routes above this line
     });

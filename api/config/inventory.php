@@ -74,9 +74,6 @@ return [
         'adjustment' => ['label' => 'Adjustment', 'sign' => 0],
     ],
 
-    // Default gap between actual and expected usage, in percent, above which an item is flagged.
-    'usage_variance_percent' => 5,
-
     'payments' => [
         // Default methods.
         'methods' => [

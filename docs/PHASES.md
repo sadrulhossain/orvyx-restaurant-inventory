@@ -10,7 +10,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RS3 | Purchasing, receiving, price history | 5.5 | `feature/phase-rs3-purchasing-receiving` |
 | [x] | RS4 | Stock ledger, transfers, prep, wastage, expiry, reorder | 5.5 | `feature/phase-rs4-stock-ledger-store` |
 | [x] | RS5 | Payments register | 2.5 | `feature/phase-rs5-payments-register` |
-| [ ] | RS6 | Stocktake, sales import, usage variance | 4 | `feature/phase-rs6-stocktake-sales-variance` |
+| [x] | RS6 | Stocktake, sales import, usage variance | 4 | `feature/phase-rs6-stocktake-sales-variance` |
 | [ ] | RS7 | Reports, alerts, station PINs, hardening, demo data, docs | 3.5 | `feature/phase-rs7-reports-pins-hardening` |
 
 Before RS2: collect one restaurant's recipe cards, stock sheet and delivery challan.

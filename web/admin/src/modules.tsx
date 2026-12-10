@@ -71,6 +71,29 @@ export function recipeLinesConfig(recipeId: string): CrudConfig {
   }
 }
 
+/** The lines of one stocktake: counted blind, shown at /stocktakes/:id/lines. */
+export function stocktakeLinesConfig(stocktakeId: string): CrudConfig {
+  return {
+    key: 'stocktakes',
+    path: '/stocktakes',
+    title: 'Count',
+    noun: 'Count',
+    endpoint: `/v1/stocktakes/${stocktakeId}/lines`,
+    canDelete: false,
+    rowLabel: (r) => text(r.item),
+    columns: [
+      { key: 'item', header: 'Item', render: (r) => `${text(r.item)} (${text(r.code)})` },
+      { key: 'counted_quantity', header: 'Counted', render: (r) => (r.counted_quantity == null ? 'Not counted' : `${text(r.counted_quantity)} ${text(r.unit)}`) },
+      { key: 'system_quantity', header: 'System', render: (r) => (r.system_quantity == null ? '' : `${text(r.system_quantity)} ${text(r.unit)}`) },
+      { key: 'variance_quantity', header: 'Difference', render: (r) => (r.variance_quantity == null ? '' : `${text(r.variance_quantity)} ${text(r.unit)}`) },
+    ],
+    fields: [
+      pick('item_id', 'Item', '/v1/items', (i) => `${text(i.name)} (${text(i.code)})`, { when: onCreate, optionsFrom: { endpoint: '/v1/items', filter: (i: Record<string, unknown>) => i.active === true, map: (i: Record<string, unknown>) => ({ value: i.id as number, label: `${text(i.name)} (${text(i.code)})` }) } }),
+      { name: 'counted_quantity', label: "Counted quantity (in the item's stock unit)", required: true },
+    ],
+  }
+}
+
 const statusLabel = (r: Row) => text(r.status).replace('_', ' ')
 const statusOptions = (values: string[]) => values.map((v) => ({ value: v, label: v.replace('_', ' ') }))
 
@@ -395,6 +418,77 @@ export const modules: CrudConfig[] = [
       columns: [
         { key: 'supplier', header: 'Supplier' },
         ...([['days_0_30', '0-30 days'], ['days_31_60', '31-60'], ['days_61_90', '61-90'], ['days_over_90', 'Over 90'], ['outstanding_paisa', 'Outstanding'], ['advance_paisa', 'Advance']] as const).map(([key, header]) => ({ key, header, render: (r: Row) => `৳${formatTaka(r[key])}` })),
+      ],
+      fields: [],
+    },
+    {
+      key: 'stocktakes',
+      path: '/stocktakes',
+      title: 'Stocktakes',
+      noun: 'Stocktake',
+      endpoint: '/v1/stocktakes',
+      search: true,
+      canDelete: false,
+      rowCanEdit: () => false,
+      filters: [{ name: 'status', label: 'Status', options: statusOptions(['counting', 'submitted', 'approved', 'cancelled']) }],
+      rowLabel: (r) => text(r.number),
+      rowLinks: [{ label: 'Count', icon: 'list', permission: 'stocktakes.view', to: (r) => `/stocktakes/${r.id}/lines` }],
+      rowActions: [
+        moveAction('/v1/stocktakes', 'Stocktake', 'Submit', 'submitted', ['counting'], 'stocktakes.update', 'Submit the count of'),
+        moveAction('/v1/stocktakes', 'Stocktake', 'Recount', 'counting', ['submitted'], 'stocktakes.approve', 'Send back for recounting'),
+        moveAction('/v1/stocktakes', 'Stocktake', 'Approve', 'approved', ['submitted'], 'stocktakes.approve', 'Approve the variances of'),
+        moveAction('/v1/stocktakes', 'Stocktake', 'Cancel', 'cancelled', ['counting'], 'stocktakes.update', 'Cancel'),
+      ],
+      columns: [
+        { key: 'number', header: 'Number', sortable: true },
+        { key: 'storage_area', header: 'Storage area', render: (r) => `${text(r.outlet)} / ${text(r.storage_area)}` },
+        { key: 'counted_on', header: 'Date', sortable: true },
+        { key: 'lines_count', header: 'Lines' },
+        { key: 'variance_value_paisa', header: 'Variance', render: (r) => (r.variance_value_paisa == null ? '' : `৳${formatTaka(r.variance_value_paisa)}`) },
+        { key: 'status', header: 'Status', sortable: true, render: statusLabel },
+      ],
+      fields: [
+        pick('storage_area_id', 'Storage area', '/v1/storage-areas', (a) => `${text(a.outlet)} / ${text(a.name)}`),
+        dayField('counted_on', 'Count date'),
+        { name: 'notes', label: 'Notes' },
+      ],
+    },
+    {
+      key: 'sales_imports',
+      path: '/sales-imports',
+      title: 'Sales imports',
+      noun: 'Sales import',
+      endpoint: '/v1/sales-imports',
+      search: true,
+      rowCanEdit: () => false,
+      rowLabel: (r) => text(r.number),
+      columns: [
+        { key: 'number', header: 'Number', sortable: true },
+        { key: 'outlet', header: 'Outlet' },
+        { key: 'sales_on', header: 'Sales date', sortable: true },
+        { key: 'lines_count', header: 'Menu items' },
+        { key: 'created_by', header: 'Imported by' },
+      ],
+      fields: [
+        pick('outlet_id', 'Outlet', '/v1/outlets', (o) => text(o.name)),
+        dayField('sales_on', 'Sales date'),
+        { name: 'csv', label: 'Sales (CSV)', type: 'textarea', required: true, hint: 'First line: menu_item,quantity. Then one line per menu item code, e.g. PIZZA,12.' },
+      ],
+    },
+    {
+      key: 'variance_reports',
+      path: '/usage-variance',
+      title: 'Usage variance',
+      noun: 'Item',
+      endpoint: '/v1/usage-variance',
+      ...documentFlags,
+      rowLabel: (r) => text(r.item),
+      columns: [
+        { key: 'item', header: 'Item' },
+        ...([['opening', 'Opening'], ['receipts', 'Receipts'], ['closing', 'Closing'], ['actual', 'Actual'], ['expected', 'Expected'], ['wastage', 'Wastage'], ['unexplained', 'Unexplained']] as const).map(([key, header]) => ({ key, header, render: (r: Row) => `${text(r[key])} ${text(r.unit)}` })),
+        { key: 'unexplained_percent', header: 'Gap %', render: (r: Row) => (r.unexplained_percent == null ? '' : `${text(r.unexplained_percent)}%`) },
+        { key: 'unexplained_value_paisa', header: 'Gap value', render: (r: Row) => (r.unexplained_value_paisa == null ? '' : `৳${formatTaka(r.unexplained_value_paisa)}`) },
+        { key: 'flagged', header: 'Flagged', render: (r: Row) => (r.flagged ? 'Yes' : '') },
       ],
       fields: [],
     },
