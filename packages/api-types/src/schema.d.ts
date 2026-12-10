@@ -895,6 +895,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/{payment}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Allocate what is left of a payment (its advance) to the supplier's invoices */
+        post: operations["payment.allocate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/{payment}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse a payment: a negative payment is recorded that takes back its allocations. A payment is reversed once */
+        post: operations["payment.reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payments */
+        get: operations["payments.index"];
+        put?: never;
+        /**
+         * Record a payment to a supplier
+         * @description `allocations` (invoice and amount) settle that supplier's invoices, each up to what it still owes; the part not allocated is an
+         *     advance and can be allocated later. Proof of payment is attached through the attachments endpoints (type `payment`).
+         */
+        post: operations["payments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/{payment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a payment with its allocations */
+        get: operations["payments.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/ageing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supplier ageing
+         * @description What is still unpaid per supplier, by days since the invoice date (0-30, 31-60, 61-90, over 90), as of today (Asia/Dhaka),
+         *     with the supplier's advance (unallocated payments) alongside.
+         */
+        get: operations["paymentAgeing.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/permissions": {
         parameters: {
             query?: never;
@@ -1612,6 +1706,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/suppliers/{supplier}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supplier statement
+         * @description Invoices and payments in date order with a running balance in paisa: positive is what we owe the supplier, negative is an
+         *     advance. `outstanding_paisa` is the unpaid part of the invoices, `advance_paisa` the unallocated part of the payments.
+         */
+        get: operations["supplierStatement.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/transfers/{transfer}/move": {
         parameters: {
             query?: never;
@@ -1912,6 +2027,16 @@ export interface components {
             created_by: string | null;
             decided_by: string | null;
         };
+        /**
+         * AllocatePaymentRequest
+         * @description Settle invoices from what is left of a payment (an advance).
+         */
+        AllocatePaymentRequest: {
+            allocations: {
+                invoice_id: number;
+                amount_paisa: number;
+            }[];
+        };
         /** AttachmentResource */
         AttachmentResource: {
             id: number;
@@ -1969,6 +2094,9 @@ export interface components {
             delivery: string | null;
             invoice_date: string;
             total_paisa: number;
+            paid_paisa: number;
+            outstanding_paisa: number;
+            payment_status: string;
         };
         /** IssueRequestResource */
         IssueRequestResource: {
@@ -2105,6 +2233,26 @@ export interface components {
             min_quantity: string;
             par_quantity: string;
         };
+        /** PaymentResource */
+        PaymentResource: {
+            id: number;
+            number: string | null;
+            supplier_id: number;
+            supplier: string;
+            method: string;
+            paid_on: string;
+            reference: string | null;
+            amount_paisa: number;
+            allocated_paisa: number;
+            advance_paisa: number;
+            is_reversal: boolean;
+            reverses_id: number | null;
+            reversed?: boolean;
+            notes: string | null;
+            created_by: string | null;
+            allocations?: string[];
+            created_at: string | null;
+        };
         /** PrepRunResource */
         PrepRunResource: {
             id: number;
@@ -2200,6 +2348,10 @@ export interface components {
             lines?: string[];
             created_at: string | null;
         };
+        /** ReversePaymentRequest */
+        ReversePaymentRequest: {
+            reason: string;
+        };
         /** RoleResource */
         RoleResource: {
             id: number;
@@ -2255,7 +2407,7 @@ export interface components {
         /** StoreCatalogEntryRequest */
         StoreCatalogEntryRequest: {
             /** @enum {string} */
-            catalog: "item_type" | "storage_area_type" | "wastage_reason";
+            catalog: "item_type" | "storage_area_type" | "wastage_reason" | "payment_method";
             key: string;
             label: string;
             active?: boolean;
@@ -2338,6 +2490,24 @@ export interface components {
             item_id: number;
             min_quantity: number;
             par_quantity: number;
+        };
+        /**
+         * StorePaymentRequest
+         * @description A payment to a supplier, with optional allocations to its invoices (what is left over is an advance).
+         */
+        StorePaymentRequest: {
+            supplier_id: number;
+            /** @enum {string} */
+            method: "";
+            /** Format: date */
+            paid_on: string;
+            reference?: string | null;
+            amount_paisa: number;
+            notes?: string | null;
+            allocations?: {
+                invoice_id: number;
+                amount_paisa: number;
+            }[];
         };
         /** StorePrepRunRequest */
         StorePrepRunRequest: {
@@ -5191,6 +5361,206 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "payment.allocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment ID */
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllocatePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description `PaymentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "payment.reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment ID */
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReversePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description `PaymentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "payments.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PaymentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "payments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description `PaymentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "payments.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment ID */
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PaymentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "paymentAgeing.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            advance_paisa: number;
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                        as_of: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
     "v1.permission": {
         parameters: {
             query?: never;
@@ -7449,6 +7819,50 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "supplierStatement.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The supplier ID */
+                supplier: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            supplier: string;
+                            as_of: string;
+                            rows: {
+                                date: string;
+                                type: string;
+                                number: string;
+                                amount_paisa: number;
+                                /** @constant */
+                                balance_paisa: 0;
+                            }[];
+                            billed_paisa: number;
+                            paid_paisa: string;
+                            /** @constant */
+                            balance_paisa: 0;
+                            outstanding_paisa: number;
+                            advance_paisa: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "transfer.move": {

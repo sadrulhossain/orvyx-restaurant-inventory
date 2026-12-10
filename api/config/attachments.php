@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Payment;
 use App\Models\User;
 
 /*
@@ -18,6 +19,7 @@ return [
 
     'types' => [
         'user' => User::class,
+        'payment' => Payment::class,
     ],
 
     'extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'csv', 'txt', 'docx', 'xlsx'],

@@ -5128,6 +5128,474 @@
                 }
             }
         },
+        "/v1/payments/{payment}/allocations": {
+            "post": {
+                "operationId": "payment.allocate",
+                "summary": "Allocate what is left of a payment (its advance) to the supplier's invoices",
+                "tags": [
+                    "Payment"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AllocatePaymentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PaymentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PaymentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "allocations"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/payments/{payment}/reverse": {
+            "post": {
+                "operationId": "payment.reverse",
+                "summary": "Reverse a payment: a negative payment is recorded that takes back its allocations. A payment is reversed once",
+                "tags": [
+                    "Payment"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReversePaymentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PaymentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PaymentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "allocations"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/payments": {
+            "get": {
+                "operationId": "payments.index",
+                "summary": "List payments",
+                "tags": [
+                    "Payment"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `PaymentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PaymentResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "payments.store",
+                "description": "`allocations` (invoice and amount) settle that supplier's invoices, each up to what it still owes; the part not allocated is an\nadvance and can be allocated later. Proof of payment is attached through the attachments endpoints (type `payment`).",
+                "summary": "Record a payment to a supplier",
+                "tags": [
+                    "Payment"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePaymentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PaymentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PaymentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "allocations"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/payments/{payment}": {
+            "get": {
+                "operationId": "payments.show",
+                "summary": "Show a payment with its allocations",
+                "tags": [
+                    "Payment"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PaymentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PaymentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "allocations"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/payments/ageing": {
+            "get": {
+                "operationId": "paymentAgeing.index",
+                "description": "What is still unpaid per supplier, by days since the invoice date (0-30, 31-60, 61-90, over 90), as of today (Asia/Dhaka),\nwith the supplier's advance (unallocated payments) alongside.",
+                "summary": "Supplier ageing",
+                "tags": [
+                    "PaymentAgeing"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "advance_paisa": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "advance_paisa"
+                                                ],
+                                                "additionalProperties": {}
+                                            }
+                                        },
+                                        "as_of": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "as_of"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/permissions": {
             "get": {
                 "operationId": "v1.permission",
@@ -9861,6 +10329,121 @@
                 }
             }
         },
+        "/v1/suppliers/{supplier}/statement": {
+            "get": {
+                "operationId": "supplierStatement.show",
+                "description": "Invoices and payments in date order with a running balance in paisa: positive is what we owe the supplier, negative is an\nadvance. `outstanding_paisa` is the unpaid part of the invoices, `advance_paisa` the unallocated part of the payments.",
+                "summary": "Supplier statement",
+                "tags": [
+                    "SupplierStatement"
+                ],
+                "parameters": [
+                    {
+                        "name": "supplier",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "supplier": {
+                                                    "type": "string"
+                                                },
+                                                "as_of": {
+                                                    "type": "string"
+                                                },
+                                                "rows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "amount_paisa": {
+                                                                "type": "integer"
+                                                            },
+                                                            "balance_paisa": {
+                                                                "type": "integer",
+                                                                "const": 0
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "date",
+                                                            "type",
+                                                            "number",
+                                                            "amount_paisa",
+                                                            "balance_paisa"
+                                                        ]
+                                                    }
+                                                },
+                                                "billed_paisa": {
+                                                    "type": "integer"
+                                                },
+                                                "paid_paisa": {
+                                                    "type": "string"
+                                                },
+                                                "balance_paisa": {
+                                                    "type": "integer",
+                                                    "const": 0
+                                                },
+                                                "outstanding_paisa": {
+                                                    "type": "integer"
+                                                },
+                                                "advance_paisa": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "supplier",
+                                                "as_of",
+                                                "rows",
+                                                "billed_paisa",
+                                                "paid_paisa",
+                                                "balance_paisa",
+                                                "outstanding_paisa",
+                                                "advance_paisa"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/transfers/{transfer}/move": {
             "post": {
                 "operationId": "transfer.move",
@@ -11944,6 +12527,39 @@
                 ],
                 "title": "AdjustmentResource"
             },
+            "AllocatePaymentRequest": {
+                "type": "object",
+                "description": "Settle invoices from what is left of a payment (an advance).",
+                "properties": {
+                    "allocations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "invoice_id": {
+                                    "type": "integer"
+                                },
+                                "amount_paisa": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9000000000000
+                                }
+                            },
+                            "required": [
+                                "invoice_id",
+                                "amount_paisa"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "allocations"
+                ],
+                "title": "AllocatePaymentRequest"
+            },
             "AttachmentResource": {
                 "type": "object",
                 "properties": {
@@ -12191,6 +12807,15 @@
                     },
                     "total_paisa": {
                         "type": "integer"
+                    },
+                    "paid_paisa": {
+                        "type": "integer"
+                    },
+                    "outstanding_paisa": {
+                        "type": "integer"
+                    },
+                    "payment_status": {
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -12201,7 +12826,10 @@
                     "delivery_id",
                     "delivery",
                     "invoice_date",
-                    "total_paisa"
+                    "total_paisa",
+                    "paid_paisa",
+                    "outstanding_paisa",
+                    "payment_status"
                 ],
                 "title": "InvoiceResource"
             },
@@ -12784,6 +13412,101 @@
                 ],
                 "title": "ParLevelResource"
             },
+            "PaymentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "supplier_id": {
+                        "type": "integer"
+                    },
+                    "supplier": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "paid_on": {
+                        "type": "string"
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "amount_paisa": {
+                        "type": "integer"
+                    },
+                    "allocated_paisa": {
+                        "type": "integer"
+                    },
+                    "advance_paisa": {
+                        "type": "integer"
+                    },
+                    "is_reversal": {
+                        "type": "boolean"
+                    },
+                    "reverses_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "reversed": {
+                        "type": "boolean"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "allocations": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "supplier_id",
+                    "supplier",
+                    "method",
+                    "paid_on",
+                    "reference",
+                    "amount_paisa",
+                    "allocated_paisa",
+                    "advance_paisa",
+                    "is_reversal",
+                    "reverses_id",
+                    "notes",
+                    "created_by",
+                    "created_at"
+                ],
+                "title": "PaymentResource"
+            },
             "PrepRunResource": {
                 "type": "object",
                 "properties": {
@@ -13224,6 +13947,19 @@
                 ],
                 "title": "RequisitionResource"
             },
+            "ReversePaymentRequest": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "ReversePaymentRequest"
+            },
             "RoleResource": {
                 "type": "object",
                 "properties": {
@@ -13436,7 +14172,8 @@
                         "enum": [
                             "item_type",
                             "storage_area_type",
-                            "wastage_reason"
+                            "wastage_reason",
+                            "payment_method"
                         ]
                     },
                     "key": {
@@ -13782,6 +14519,74 @@
                     "par_quantity"
                 ],
                 "title": "StoreParLevelRequest"
+            },
+            "StorePaymentRequest": {
+                "type": "object",
+                "description": "A payment to a supplier, with optional allocations to its invoices (what is left over is an advance).",
+                "properties": {
+                    "supplier_id": {
+                        "type": "integer"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            ""
+                        ]
+                    },
+                    "paid_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "amount_paisa": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9000000000000
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    },
+                    "allocations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "invoice_id": {
+                                    "type": "integer"
+                                },
+                                "amount_paisa": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9000000000000
+                                }
+                            },
+                            "required": [
+                                "invoice_id",
+                                "amount_paisa"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "supplier_id",
+                    "method",
+                    "paid_on",
+                    "amount_paisa"
+                ],
+                "title": "StorePaymentRequest"
             },
             "StorePrepRunRequest": {
                 "type": "object",

@@ -42,6 +42,7 @@ const catalogs = [
   { value: 'item_type', label: 'Item type' },
   { value: 'storage_area_type', label: 'Storage area type' },
   { value: 'wastage_reason', label: 'Wastage reason' },
+  { value: 'payment_method', label: 'Payment method' },
 ]
 
 /**
@@ -354,6 +355,49 @@ function storeModules(): CrudConfig[] {
 }
 
 export const modules: CrudConfig[] = [
+    {
+      key: 'payments',
+      path: '/payments',
+      title: 'Payments',
+      noun: 'Payment',
+      endpoint: '/v1/payments',
+      search: true,
+      canDelete: false,
+      rowCanEdit: () => false,
+      attachments: 'payment',
+      rowLabel: (r) => text(r.number),
+      columns: [
+        { key: 'number', header: 'Number', sortable: true },
+        { key: 'supplier', header: 'Supplier' },
+        { key: 'method', header: 'Method', render: (r) => text(r.method).replace('_', ' ') },
+        { key: 'paid_on', header: 'Date', sortable: true },
+        { key: 'amount_paisa', header: 'Amount', sortable: true, render: (r) => `৳${formatTaka(r.amount_paisa)}` },
+        { key: 'advance_paisa', header: 'Advance', render: (r) => `৳${formatTaka(r.advance_paisa)}` },
+        { key: 'reference', header: 'Reference' },
+      ],
+      fields: [
+        pick('supplier_id', 'Supplier', '/v1/suppliers', (s) => text(s.name)),
+        catalogField('method', 'Method', 'payment_method'),
+        { name: 'paid_on', label: 'Date', type: 'date', required: true },
+        { name: 'amount_paisa', label: 'Amount (৳)', type: 'money', required: true },
+        { name: 'reference', label: 'Transaction number' },
+        { name: 'notes', label: 'Notes', type: 'textarea' },
+      ],
+    },
+    {
+      key: 'payment_reports',
+      path: '/ageing',
+      title: 'Supplier ageing',
+      noun: 'Supplier',
+      endpoint: '/v1/payments/ageing',
+      ...documentFlags,
+      rowLabel: (r) => text(r.supplier),
+      columns: [
+        { key: 'supplier', header: 'Supplier' },
+        ...([['days_0_30', '0-30 days'], ['days_31_60', '31-60'], ['days_61_90', '61-90'], ['days_over_90', 'Over 90'], ['outstanding_paisa', 'Outstanding'], ['advance_paisa', 'Advance']] as const).map(([key, header]) => ({ key, header, render: (r: Row) => `৳${formatTaka(r[key])}` })),
+      ],
+      fields: [],
+    },
   ...storeModules(),
   {
     key: 'requisitions',
@@ -440,6 +484,8 @@ export const modules: CrudConfig[] = [
       { key: 'delivery', header: 'Delivery' },
       { key: 'invoice_date', header: 'Date', sortable: true },
       { key: 'total_paisa', header: 'Total', sortable: true, render: (r) => `৳${formatTaka(r.total_paisa)}` },
+      { key: 'outstanding_paisa', header: 'Outstanding', render: (r) => `৳${formatTaka(r.outstanding_paisa)}` },
+      { key: 'payment_status', header: 'Payment', render: (r) => text(r.payment_status).replace('_', ' ') },
     ],
     fields: [],
   },
