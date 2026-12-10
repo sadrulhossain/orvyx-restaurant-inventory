@@ -29,6 +29,8 @@ return [
         'price_alert_percent' => ['type' => 'integer', 'default' => 10, 'public' => false, 'rules' => ['required', 'integer', 'between:1,1000']],
         // Lots expiring within this many days (or already expired) are listed as expiry alerts.
         'expiry_alert_days' => ['type' => 'integer', 'default' => 7, 'public' => false, 'rules' => ['required', 'integer', 'between:0,365']],
+        // A usage gap (after wastage) above this percent of expected usage is flagged in the variance report.
+        'usage_variance_percent' => ['type' => 'integer', 'default' => 5, 'public' => false, 'rules' => ['required', 'integer', 'between:0,100']],
     ],
 
 ];
