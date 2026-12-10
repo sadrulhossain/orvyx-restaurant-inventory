@@ -20,7 +20,7 @@ final class Audit
 
         return AuditLog::query()->create([
             'user_id' => $actor?->getAuthIdentifier(),
-            'user_label' => $actor instanceof User ? $actor->email : null,
+            'user_label' => $actor instanceof User ? $actor->email.(($staff = Attribution::staff()) ? ' as '.$staff->email : '') : null,
             'event' => $event,
             'auditable_type' => $subject === null ? null : class_basename($subject),
             'auditable_id' => $subject?->getKey(),

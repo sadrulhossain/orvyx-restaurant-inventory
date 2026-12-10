@@ -1113,11 +1113,19 @@
                                                 "roles": {
                                                     "type": "integer",
                                                     "minimum": 0
+                                                },
+                                                "expiring_lots": {
+                                                    "type": "integer"
+                                                },
+                                                "low_stock": {
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
                                                 "users",
-                                                "roles"
+                                                "roles",
+                                                "expiring_lots",
+                                                "low_stock"
                                             ]
                                         },
                                         "series": {
@@ -7307,6 +7315,295 @@
                 }
             }
         },
+        "/v1/reports/movement": {
+            "get": {
+                "operationId": "report.movement",
+                "description": "Per item for a period (default the last 30 days; filter with `outlet_id`, `item_id`): opening, quantity in, quantity out and\nclosing, in the stock unit, and the value of the closing stock at lot cost. `in` and `out` count every ledger entry, a\ntransfer between areas of one outlet included.",
+                "summary": "Stock movement",
+                "tags": [
+                    "Report"
+                ],
+                "parameters": [
+                    {
+                        "name": "outlet_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "item_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "item": {
+                                                        "type": "string"
+                                                    },
+                                                    "item_code": {
+                                                        "type": "string"
+                                                    },
+                                                    "unit": {
+                                                        "type": "string"
+                                                    },
+                                                    "opening": {
+                                                        "type": "string"
+                                                    },
+                                                    "in": {
+                                                        "type": "string"
+                                                    },
+                                                    "out": {
+                                                        "type": "string"
+                                                    },
+                                                    "closing": {
+                                                        "type": "string"
+                                                    },
+                                                    "value_paisa": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "item",
+                                                    "item_code",
+                                                    "unit",
+                                                    "opening",
+                                                    "in",
+                                                    "out",
+                                                    "closing",
+                                                    "value_paisa"
+                                                ]
+                                            }
+                                        },
+                                        "from": {
+                                            "type": "string"
+                                        },
+                                        "to": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "from",
+                                        "to"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/reports/valuation": {
+            "get": {
+                "operationId": "report.valuation",
+                "description": "What is on hand today per item, valued at lot cost (what each lot cost when it arrived), with the average cost per stock unit.\nFilter with `outlet_id`. `total_paisa` is the sum of the rows.",
+                "summary": "Stock valuation",
+                "tags": [
+                    "Report"
+                ],
+                "parameters": [
+                    {
+                        "name": "outlet_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "item": {
+                                                        "type": "string"
+                                                    },
+                                                    "item_code": {
+                                                        "type": "string"
+                                                    },
+                                                    "category": {
+                                                        "type": "string"
+                                                    },
+                                                    "unit": {
+                                                        "type": "string"
+                                                    },
+                                                    "quantity": {
+                                                        "type": "string"
+                                                    },
+                                                    "average_cost": {
+                                                        "type": "string"
+                                                    },
+                                                    "value_paisa": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "item",
+                                                    "item_code",
+                                                    "category",
+                                                    "unit",
+                                                    "quantity",
+                                                    "average_cost",
+                                                    "value_paisa"
+                                                ]
+                                            }
+                                        },
+                                        "total_paisa": {
+                                            "type": "integer",
+                                            "const": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "total_paisa"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/reports/wastage": {
+            "get": {
+                "operationId": "report.wastage",
+                "description": "Wastage for a period (default the last 30 days; filter with `outlet_id`), one row per item and reason with quantity and cost.\n`total_paisa` is the sum of the rows.",
+                "summary": "Wastage",
+                "tags": [
+                    "Report"
+                ],
+                "parameters": [
+                    {
+                        "name": "outlet_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "item": {
+                                                        "type": "string"
+                                                    },
+                                                    "reason": {
+                                                        "type": "string"
+                                                    },
+                                                    "unit": {
+                                                        "type": "string"
+                                                    },
+                                                    "quantity": {
+                                                        "type": "string"
+                                                    },
+                                                    "value_paisa": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "item",
+                                                    "reason",
+                                                    "unit",
+                                                    "quantity",
+                                                    "value_paisa"
+                                                ]
+                                            }
+                                        },
+                                        "from": {
+                                            "type": "string"
+                                        },
+                                        "to": {
+                                            "type": "string"
+                                        },
+                                        "total_paisa": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "from",
+                                        "to",
+                                        "total_paisa"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/requisitions/{requisition}/move": {
             "post": {
                 "operationId": "requisition.move",
@@ -8728,6 +9025,226 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/station/staff": {
+            "get": {
+                "operationId": "stationPin.staff",
+                "summary": "Staff who have a PIN, for the \"who is typing\" picker at a station",
+                "tags": [
+                    "StationPin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/User"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/station/identify": {
+            "post": {
+                "operationId": "stationPin.identify",
+                "description": "Returns a token, valid ten minutes, to send as `X-Staff-Token` on later requests so `created_by` names this person.\nIt does not sign anyone in and grants nothing. Five wrong PINs lock the PIN for fifteen minutes (423).",
+                "summary": "Identify who is typing",
+                "tags": [
+                    "StationPin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer"
+                                    },
+                                    "pin": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                    }
+                                },
+                                "required": [
+                                    "user_id",
+                                    "pin"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string"
+                                                },
+                                                "staff": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "expires_in": {
+                                                    "type": "integer",
+                                                    "const": 600
+                                                }
+                                            },
+                                            "required": [
+                                                "token",
+                                                "staff",
+                                                "expires_in"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/users/{user}/pin": {
+            "put": {
+                "operationId": "stationPin.update",
+                "summary": "Set or change a person's PIN (4 to 6 digits)",
+                "tags": [
+                    "StationPin"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pin": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4,6}$"
+                                    }
+                                },
+                                "required": [
+                                    "pin"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "stationPin.destroy",
+                "summary": "Remove a person's PIN",
+                "tags": [
+                    "StationPin"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -17396,6 +17913,62 @@
                     "status"
                 ],
                 "title": "UpdateUserStatusRequest"
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "email_verified_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "suspended_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "all_outlets": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "email_verified_at",
+                    "created_at",
+                    "updated_at",
+                    "suspended_at",
+                    "all_outlets"
+                ],
+                "title": "User"
             },
             "UserResource": {
                 "type": "object",

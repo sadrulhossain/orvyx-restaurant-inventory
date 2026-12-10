@@ -121,7 +121,7 @@ it('compares actual usage with what the sales should have used and flags what wa
     expect($rows['FLOUR']['unexplained_value_paisa'])->toBe(4000);
 
     Settings::set(['usage_variance_percent' => 60]);
-    $this->getJson("/api/v1/usage-variance?outlet_id={$outlet->id}&from=2026-12-02&to=2026-12-07")->assertJsonPath('data.threshold_percent', 60)->assertJsonPath('data.0.flagged', false);
+    $this->getJson("/api/v1/usage-variance?outlet_id={$outlet->id}&from=2026-12-02&to=2026-12-07")->assertJsonPath('threshold_percent', 60)->assertJsonPath('data.0.flagged', false);
     $this->getJson("/api/v1/usage-variance?outlet_id={$outlet->id}")->assertOk()->assertJsonPath('data', [])->assertJsonPath('message', 'No stocktake has been approved for this outlet yet.');
 });
 

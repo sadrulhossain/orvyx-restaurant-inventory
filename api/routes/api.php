@@ -34,11 +34,13 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RecipeLineController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SalesImportController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\StationPinController;
 use App\Http\Controllers\Api\V1\StockAlertController;
 use App\Http\Controllers\Api\V1\StockBalanceController;
 use App\Http\Controllers\Api\V1\StockEntryController;
@@ -192,6 +194,15 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('sales-imports', SalesImportController::class)->parameters(['sales-imports' => 'sales_import'])->only(['index', 'show'])->middleware('can:sales_imports.view');
         Route::apiResource('sales-imports', SalesImportController::class)->parameters(['sales-imports' => 'sales_import'])->only(['store'])->middleware('can:sales_imports.create');
         Route::apiResource('sales-imports', SalesImportController::class)->parameters(['sales-imports' => 'sales_import'])->only(['destroy'])->middleware('can:sales_imports.delete');
+
+        // Reports and shared stations
+        Route::get('reports/movement', [ReportController::class, 'movement'])->middleware('can:movement_reports.view');
+        Route::get('reports/valuation', [ReportController::class, 'valuation'])->middleware('can:valuation_reports.view');
+        Route::get('reports/wastage', [ReportController::class, 'wastage'])->middleware('can:wastage_reports.view');
+        Route::get('station/staff', [StationPinController::class, 'staff'])->middleware('can:station_pins.identify');
+        Route::post('station/identify', [StationPinController::class, 'identify'])->middleware(['can:station_pins.identify', 'throttle:station']);
+        Route::put('users/{user}/pin', [StationPinController::class, 'update'])->middleware('can:station_pins.manage');
+        Route::delete('users/{user}/pin', [StationPinController::class, 'destroy'])->middleware('can:station_pins.manage');
 
         // <make:module routes> new modules register their routes above this line
     });
