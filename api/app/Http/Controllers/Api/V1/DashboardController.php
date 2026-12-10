@@ -31,6 +31,13 @@ class DashboardController extends Controller
             $counts['roles'] = Role::query()->where('guard_name', 'api')->count();
         }
 
+        // Alerts: lots expiring soon (or expired) and items at or under their reorder point.
+        if ($user->can('stock_alerts.view')) {
+            $alerts = app(StockAlertController::class);
+            $counts['expiring_lots'] = count($alerts->expiring($request)->getData(true)['data']);
+            $counts['low_stock'] = count($alerts->reorder($request)->getData(true)['data']);
+        }
+
         $series = $user->can('audit.view') ? ['changes_by_day' => $this->changesByDay()] : [];
 
         return response()->json(['data' => $counts, 'series' => (object) $series]);

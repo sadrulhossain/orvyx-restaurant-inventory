@@ -10,6 +10,8 @@ import { Icon } from '../components/Icon'
 const CARDS: Record<string, [string, string, string]> = {
   users: ['Users', '/users', 'users'],
   roles: ['Roles', '/roles', 'shield'],
+  expiring_lots: ['Lots expiring soon', '/expiring', 'list'],
+  low_stock: ['Items to reorder', '/reorder', 'list'],
 }
 
 /** `2026-12-07` as a calendar date, with no timezone shift. */

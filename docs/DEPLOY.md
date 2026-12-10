@@ -103,6 +103,12 @@ The audit log lives in the database, so it is in the backup. It is append-only: 
 
 Disk: uploads and the database grow (the audit log most of all); `docker system df` and `df -h` monthly. Updating: [UPGRADE.md](UPGRADE.md).
 
+## Demo data and shared stations
+
+- Demo or training install only: `dcp exec php php artisan db:seed --class=DemoSeeder` (one outlet, three items with stock, a recipe, a day of sales, a staff PIN 1234). It refuses production and runs once.
+- A shared computer signs in as its own user with the `station` role (created on first install; on an older install create a role with `station_pins.identify` and the screens it needs). An administrator sets staff PINs with `PUT /api/v1/users/{id}/pin`; staff are named with `POST /api/v1/station/identify` and the `X-Staff-Token` header.
+- Alerts: expiring lots and items to reorder show as dashboard cards for users with `stock_alerts.view`; thresholds are the settings `expiry_alert_days` and the par levels.
+
 ## Hardening notes
 
 - The production CSP drops `unsafe-eval` and `unsafe-inline` scripts for the admin.

@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Models\OAuthClient;
 use App\Models\User;
 use App\Policies\RolePolicy;
+use App\Support\Attribution;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +36,18 @@ class AppServiceProvider extends ServiceProvider
         Passport::tokensExpireIn(now()->addHour());
         Passport::refreshTokensExpireIn(now()->addDays(30));
 
+        // A station user typing for someone: their name goes on the entry (see Attribution).
+        Event::listen('eloquent.creating: *', function (string $event, array $payload): void {
+            $model = $payload[0];
+
+            foreach (['created_by', 'decided_by'] as $column) {
+                if (array_key_exists($column, $model->getAttributes()) && ($staff = Attribution::staff()) !== null) {
+                    $model->setAttribute($column, $staff->id);
+                }
+            }
+        });
+
+        RateLimiter::for('station', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
 
         // Signed-in API calls are limited per account, anonymous reads per address (the api vhost passes the real client address on).
